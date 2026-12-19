@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ClaimReady prototype</title>
+<meta name="claude:search" content="Guided, clickable concept prototype of ClaimReady, an AI readiness check inside a recreated PF member portal. A saree-clad assistant called Nidhi checks four sample members' records live, explains what would get a claim rejected, cites the rule source and plans the fix, with a guide panel, pointing arrows, a Hindi toggle and a live rulebook. Looks like a clean finance dashboard with a chat assistant.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Young+Serif&display=swap" rel="stylesheet">
+<style>
+/* World: the dashboard language from the team's reference (off-white canvas, white cards, dark icon rail, serif greetings and numbers, blue and mint data colour). The portal recreation keeps EPFO teal so the "before" is recognisable. */
+:root{color-scheme:light;--canvas:#f2f4f7;--card:#fff;--ink:#15161a;--ink2:#3a3d46;--muted:#6f7581;--line:#e6e9ef;--blue:#1f6fdb;--blue2:#5596ee;--sky:#a9cbf6;--skyT:#eaf2fd;--mint:#2fcbb8;--char:#1c1d21;--char2:#2b2c32;--red:#d63c42;--redT:#fdecec;--amb:#a96a00;--ambT:#fff3d6;--grn:#12935f;--grnT:#e3f4ec;--teal:#0a7f7c;--serif:"Young Serif",Georgia,serif;--sans:"Poppins",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{font:14.5px/1.55 var(--sans);color:var(--ink);background:var(--canvas);overflow:hidden;-webkit-font-smoothing:antialiased}
+::selection{background:#cfe1fb;color:var(--ink)}
+input,textarea{caret-color:var(--blue)}
+*{scrollbar-width:thin;scrollbar-color:#c9ced8 transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:2.5px solid var(--blue);outline-offset:2px}
+[hidden]{display:none!important}
+html[data-lang=en] .hi{display:none}html[data-lang=hi] .en{display:none}
+.serif{font-family:var(--serif);font-weight:400}
+.ic{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nidhi{display:block;width:100%;height:100%;overflow:visible}
+.nidhi .eyes{animation:blink 5.5s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes blink{0%,95%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#ribbon{position:fixed;inset:0 0 auto;height:38px;z-index:90;display:flex;align-items:center;gap:10px;padding:0 12px 0 16px;background:var(--char);color:#d9dbe3;font-size:12.5px}
+#ribbon p{margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#ribbon button{background:var(--char2);border:0;color:#fff;border-radius:10px;padding:5px 12px;font-size:12.5px;white-space:nowrap}
+#ribbon button:hover{background:#3a3b42}
+@media(max-width:640px){#ribbon .wide{display:none}}
+</style>
+<div id="ribbon">
+  <p>Concept prototype by Team ProdMAN, IIM Lucknow. Not an EPFO website. All members and records are fictional.</p>
+  <button type="button" id="rbScen">Members</button>
+  <button type="button" id="rbRules" class="wide">Rulebook</button>
+  <button type="button" id="rbRestart" class="wide">Restart</button>
+</div>
+
+<style>
+#splash{position:fixed;inset:38px 0 0;z-index:65;display:grid;place-items:center;background:var(--canvas);transition:opacity .5s,transform .5s;overflow:auto;padding:24px 16px}
+@media(max-width:760px){#splash{padding-bottom:190px}}
+#splash.out{opacity:0;transform:scale(1.02);pointer-events:none}
+.sp{width:min(560px,100%);text-align:center}
+.disc{border-radius:50%;background:radial-gradient(circle at 50% 30%,#e3efff,#a9cbf6 78%);overflow:hidden;margin:0 auto;border:4px solid #fff;box-shadow:0 18px 44px rgba(31,111,219,.18)}
+.disc .nidhi{width:100%;height:auto;margin-top:7%}
+.sp .hero{width:200px;height:200px}
+.sp h1{font:400 clamp(40px,7vw,60px)/1.02 var(--serif);margin:18px 0 10px;letter-spacing:-.01em}
+.sp p{color:var(--muted);margin:0 auto 22px;max-width:440px;font-size:16px}
+.sp .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.sp .fine{font-size:12.5px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;gap:8px;border-radius:14px;padding:11px 18px;font-weight:500;font-size:14px;border:1px solid var(--line);background:#fff;text-decoration:none;min-height:44px;transition:background .15s,border-color .15s}
+.btn:hover{border-color:#c8cfdb}
+.btn.pri{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.pri:hover{background:#2c2e35}
+.btn.blue{background:var(--blue);color:#fff;border-color:var(--blue)}
+.btn.blue:hover{background:#1a5fbe}
+.btn.red{color:var(--red);border-color:#f0cfd1}
+.btn.red:hover{background:var(--redT)}
+.btn:disabled{opacity:.45;cursor:default}
+</style>
+<div id="splash">
+  <div class="sp">
+    <div class="hero disc" data-nidhi="full"></div>
+    <h1>ClaimReady</h1>
+    <p>Meet Nidhi. Before a member files a PF claim, she checks their records and the rule in force, and says what would get the claim returned.</p>
+    <div class="row">
+      <button class="btn pri" type="button" id="spStart">Start the guided demo</button>
+      <button class="btn" type="button" id="spSkip">Go straight to the members</button>
+    </div>
+    <p class="fine">About two minutes per member. Nothing here is sent anywhere.</p>
+  </div>
+</div>
+
+<style>
+#portal{position:fixed;inset:38px 0 0;overflow:auto;font:14px/1.5 "Noto Sans","Poppins",system-ui,sans-serif;color:#1f262b;background:#f2f4f6}
+.p-head{display:flex;align-items:center;gap:14px;padding:10px 20px;background:#fff;border-bottom:1px solid #e3e7ea;flex-wrap:wrap}
+.p-mark{width:50px;height:50px;flex:none}
+.p-org b{display:block;color:var(--teal);font-size:14.5px;font-weight:700}
+.p-org span{display:block;color:#a8642a;font-size:12.5px;font-weight:600}
+.p-user{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.uan{border:1px solid #cde6e4;background:#eef8f7;border-radius:22px;padding:5px 14px;color:var(--teal);font-weight:700;font-size:12px;line-height:1.3}
+.logout{background:#e23d3d;color:#fff;border:0;border-radius:4px;padding:8px 16px;font-weight:600}
+.p-nav{background:var(--teal);display:flex;gap:4px;padding:7px 12px;overflow-x:auto}
+.p-nav span{flex:none;color:#fff;font-weight:600;padding:8px 13px;border-radius:4px;white-space:nowrap;font-size:13.5px}
+.p-nav span.on{background:rgba(255,255,255,.17)}
+.p-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,420px);gap:16px;padding:18px 20px 140px;max-width:1440px;margin:0 auto}
+.notice{background:#d3f1f8;border:1px solid #a9e1ed;border-radius:6px;padding:12px 16px;color:#09707d;font-weight:600;align-self:start}
+.prof{background:#fff;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.06);grid-column:2;grid-row:1/span 3;align-self:start}
+.prof header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #eef1f3;color:var(--teal);font-weight:700}
+.prof header span:last-child{background:#178a4e;color:#fff;border-radius:4px;padding:5px 12px;font-weight:600;font-size:13px}
+.prof dl{margin:0}
+.prof .r{display:grid;grid-template-columns:110px minmax(0,1fr);padding:11px 16px;border-bottom:1px solid #f0f2f4}
+.prof dt{font-weight:600}.prof dd{margin:0}
+.prof .r.flash{animation:flash 1.4s}
+@keyframes flash{0%{background:#fff4c2}100%{background:transparent}}
+.qlh{grid-column:1;margin:6px 0 -4px;color:#56616a;font-size:13px;font-weight:700;letter-spacing:.04em}
+.ql{grid-column:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;align-self:start}
+.ql button{position:relative;background:#fff;border:0;border-radius:6px;box-shadow:0 2px 12px rgba(0,0,0,.05);padding:20px 14px;text-align:center;display:grid;justify-items:center;align-content:start;gap:5px;min-height:150px;font-family:inherit}
+.ql button:hover{box-shadow:0 4px 18px rgba(0,0,0,.1)}
+.ql .qi{width:48px;height:48px;border-radius:10px;display:grid;place-items:center;margin-bottom:6px}
+.ql b{font-size:13.5px}.ql small{color:#5e6870;font-size:12.5px;line-height:1.4}
+.ql .cr{outline:2px solid var(--blue);outline-offset:-2px;transform:scale(.85);opacity:0;transition:transform .6s cubic-bezier(.2,1.3,.4,1),opacity .4s}
+.ql .cr.land{transform:none;opacity:1}
+.ql .cr .qi{background:var(--skyT);overflow:hidden;border-radius:50%}
+.ql .cr em{position:absolute;top:10px;right:10px;font-style:normal;background:var(--blue);color:#fff;font-size:11px;font-weight:600;border-radius:20px;padding:2px 8px}
+@media(max-width:820px){.p-body{grid-template-columns:minmax(0,1fr)}.prof,.qlh,.ql{grid-column:1;grid-row:auto}.p-org span{display:none}}
+</style>
+<main id="portal" aria-label="Member portal recreation" hidden>
+  <div class="p-head">
+    <svg class="p-mark" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27" fill="#fff" stroke="#173a8a" stroke-width="4"/><circle cx="30" cy="30" r="18" fill="#e9eef8" stroke="#c53434" stroke-width="2"/><text x="30" y="35" text-anchor="middle" font-size="13" font-weight="700" fill="#173a8a" font-family="Poppins">e-S</text></svg>
+    <div class="p-org"><b>MEMBER e-SEWA (CONCEPT RECREATION)</b><span>Layout modelled on the EPFO member portal, 2026</span></div>
+    <div class="p-user">
+      <div class="uan" id="uanPill">UAN: 1000 •••• 0000<br>SAMPLE MEMBER</div>
+      <button class="logout" type="button" id="logout">Logout</button>
+    </div>
+  </div>
+  <nav class="p-nav" aria-label="Portal menu, not interactive"><span class="on">Home</span><span>View</span><span>Manage</span><span>Account</span><span>Online Services</span><span>PMVBRY</span></nav>
+  <div class="p-body">
+    <div class="notice">Important notice about mobile number updation. Click here to read.</div>
+    <section class="prof" aria-label="Member profile">
+      <header><span>Member Profile</span><span>Update Profile</span></header>
+      <dl>
+        <div class="r"><dt>UAN</dt><dd id="pfUan">1000 •••• 0000</dd></div>
+        <div class="r"><dt>Name</dt><dd id="pfName">SAMPLE MEMBER</dd></div>
+        <div class="r"><dt>Birth Date</dt><dd id="pfDob">01/01/1990</dd></div>
+        <div class="r"><dt>Gender</dt><dd id="pfGen">-</dd></div>
+      </dl>
+    </section>
+    <h2 class="qlh">QUICK LINKS</h2>
+    <div class="ql" id="ql"></div>
+  </div>
+</main>
+
+<style>
+#fab{position:fixed;right:22px;bottom:22px;z-index:60;display:flex;align-items:flex-end;gap:10px}
+#fab .bub{background:#fff;border-radius:16px 16px 4px 16px;padding:10px 14px;box-shadow:0 10px 30px rgba(20,24,40,.14);max-width:240px;font-size:13.5px;line-height:1.45;transform-origin:bottom right;animation:bub .4s cubic-bezier(.2,1.2,.4,1)}
+@keyframes bub{from{transform:scale(.8);opacity:0}}
+#fab button.face{width:82px;height:82px;border-radius:50%;border:3px solid #fff;padding:0;background:radial-gradient(circle at 50% 35%,#dcebff,#a9cbf6);box-shadow:0 12px 30px rgba(31,111,219,.32);overflow:hidden;position:relative;transition:transform .2s}
+#fab button.face:hover{transform:translateY(-3px)}
+#fab button.face .nidhi{width:118%;height:118%;margin:6% 0 0 -9%}
+#fab .face>span[data-nidhi],#nar .na{display:block}
+#fab .face>span[data-nidhi]{width:100%;height:100%}
+#fab .dotg{position:absolute;right:4px;top:4px;width:14px;height:14px;border-radius:50%;background:#12b981;border:2.5px solid #fff}
+@media(max-width:640px){#fab{right:12px;bottom:12px}#fab .bub{display:none}#fab button.face{width:66px;height:66px}}
+</style>
+<div id="fab" hidden>
+  <div class="bub" id="fabBub"></div>
+  <button class="face" type="button" id="fabBtn" aria-label="Open Nidhi, the ClaimReady assistant"><span data-nidhi="head"></span><span class="dotg"></span></button>
+</div>
+
+<style>
+.modal{position:fixed;inset:38px 0 0;z-index:75;display:grid;place-items:center;background:rgba(18,20,28,.5);backdrop-filter:blur(3px);padding:16px}
+.dlg{position:relative;background:#fff;border-radius:24px;width:min(900px,100%);max-height:100%;overflow:auto;padding:28px;box-shadow:0 30px 80px rgba(10,12,30,.3)}
+.dlg h2{font:400 clamp(24px,3.2vw,32px)/1.12 var(--serif);margin:0 0 6px;max-width:30ch}
+.dlg .lead{color:var(--muted);margin:0 0 20px;max-width:62ch}
+.x{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;display:grid;place-items:center}
+.mem{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mm{display:grid;grid-template-columns:48px minmax(0,1fr) 20px;gap:14px;align-items:center;text-align:left;background:var(--canvas);border:1.5px solid transparent;border-radius:18px;padding:16px;transition:border-color .15s,background .15s}
+.mm:hover{border-color:var(--blue);background:#fff}
+.av{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:600;font-size:16px}
+.mm h3{margin:0;font-size:16px;font-weight:600}
+.mm p{margin:2px 0 8px;color:var(--muted);font-size:13px;line-height:1.45}
+.mm .go{color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:8px;padding:2px 9px;font-size:12px;font-weight:500;line-height:1.6;white-space:nowrap}
+.p-red{background:var(--redT);color:var(--red)}.p-amb{background:var(--ambT);color:var(--amb)}.p-blue{background:var(--skyT);color:var(--blue)}.p-grn{background:var(--grnT);color:var(--grn)}.p-grey{background:#eef0f4;color:var(--ink2)}
+.dlg .foot{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+@media(max-width:700px){.mem{grid-template-columns:minmax(0,1fr)}.dlg{padding:22px 18px;border-radius:20px}}
+</style>
+<div class="modal" id="sheet" hidden>
+  <div class="dlg" role="dialog" aria-labelledby="shH">
+    <button class="x" type="button" data-close aria-label="Close"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2 id="shH">Pick a member. Each is about to file a claim EPFO would return.</h2>
+    <p class="lead">These four reasons are among the commonest causes of rejection. Each can be spotted before filing, from records EPFO already holds.</p>
+    <div class="mem" id="mem"></div>
+    <div class="foot">
+      <button class="btn" type="button" id="shReplay">Watch Nidhi recover from a wrong answer</button>
+      <button class="btn" type="button" id="shRules">See the live rulebook</button>
+    </div>
+  </div>
+</div>
+<div class="modal" id="mdl" hidden><div class="dlg" role="dialog" id="mdlIn"></div></div>
+
+<style>
+#agent{position:fixed;inset:38px 0 0;z-index:40;display:grid;grid-template-columns:76px minmax(0,1fr);background:var(--canvas);padding:12px 12px 12px 0}
+.rail{margin-left:12px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:14px 0;background:var(--char);border-radius:22px}
+.rail .me{width:42px;height:42px;border-radius:14px;background:radial-gradient(circle at 50% 35%,#dcebff,#a9cbf6);overflow:hidden}
+.rail .me .nidhi{width:122%;height:122%;margin:4% 0 0 -11%}
+.rail button{position:relative;width:44px;height:44px;border-radius:13px;border:0;background:var(--char2);display:grid;place-items:center;color:#c9ccd6}
+.rail button:hover{background:#3a3b42;color:#fff}
+.rail button.on{background:#fff;color:var(--ink)}
+.rail .sp{flex:1}
+.rail .tip{position:absolute;left:54px;top:50%;transform:translateY(-50%);background:var(--char);color:#fff;font-size:12px;border-radius:8px;padding:4px 9px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+.rail button:hover .tip,.rail button:focus-visible .tip{opacity:1}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px;min-height:0;padding-left:14px}
+.col{display:flex;flex-direction:column;min-height:0}
+.top{display:flex;align-items:center;gap:12px;padding:4px 4px 12px;flex-wrap:wrap}
+.top h1{font:400 clamp(22px,2.6vw,30px)/1.1 var(--serif);margin:0}
+.top .sub{color:var(--muted);font-size:13px;margin-top:3px}
+.top .rt{margin-left:auto;display:flex;gap:8px;align-items:center}
+.chipbtn{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:7px 12px;font-size:12.5px;line-height:1.25;text-align:left;min-height:44px}
+.chipbtn:hover{border-color:#c8cfdb}
+.chipbtn small{display:block;color:var(--blue);font-size:11.5px}
+.chipbtn .ic{color:var(--muted)}
+.lang{background:var(--ink);color:#fff;border:0;border-radius:14px;padding:0 16px;min-height:44px;font-weight:500}
+#sa{flex:1;overflow:auto;border-radius:22px;background:#fff;padding:0 26px 26px;scroll-behavior:smooth}
+.wrap{max-width:760px;margin:0 auto}
+.dock{padding-top:10px}
+.dock .composer{margin:0 auto;max-width:760px;padding:8px 8px 8px 16px}
+.dock .att-h,.dock .atts,.dock .hint{display:none}
+.dock #ta{min-height:28px;font-size:14.5px}
+@media(max-width:1180px){.main{grid-template-columns:minmax(0,1fr)}.side{display:none}}
+@media(max-height:780px){.lhero{width:108px;height:108px}.landing{padding-top:14px}.landing h2{font-size:28px;margin:10px auto 6px}.lp{font-size:14px}.composer{margin-top:16px}}
+@media(max-width:760px){#agent{grid-template-columns:minmax(0,1fr);padding:8px}.rail{display:none}.main{padding-left:0}#sa{padding:0 14px 18px;border-radius:18px}.top .sub{display:none}.chipbtn .wd{display:none}}
+</style>
+<section id="agent" hidden aria-label="ClaimReady assistant">
+  <nav class="rail" aria-label="ClaimReady menu">
+    <div class="me" data-nidhi="head"></div>
+    <button type="button" class="on" id="rlChat" aria-label="Chat with Nidhi"><svg class="ic" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><span class="tip">Chat with Nidhi</span></button>
+    <button type="button" id="rlBack" aria-label="Back to the portal"><svg class="ic" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg><span class="tip">Back to the portal</span></button>
+    <button type="button" id="rlScen" aria-label="Switch member"><svg class="ic" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5"/></svg><span class="tip">Switch member</span></button>
+    <button type="button" id="rlRules" aria-label="Rulebook"><svg class="ic" viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/></svg><span class="tip">Rulebook</span></button>
+    <div class="sp"></div>
+    <button type="button" id="rlWrong" aria-label="Report a wrong answer"><svg class="ic" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 001.7 3h17a2 2 0 001.7-3L13.7 3.9a2 2 0 00-3.4 0z"/></svg><span class="tip">Report a wrong answer</span></button>
+  </nav>
+  <div class="main">
+    <div class="col">
+      <div class="top">
+        <div><h1 id="greet"></h1><div class="sub" id="greetSub"></div></div>
+        <div class="rt">
+          <button class="chipbtn" type="button" id="livePill"><svg class="ic" viewBox="0 0 24 24"><path d="M20 12a8 8 0 11-2.3-5.6"/><path d="M20 4v4h-4"/></svg><span class="wd"><span id="liveA"></span><small id="liveB"></small></span></button>
+          <button class="lang" type="button" id="langBtn">हिंदी</button>
+        </div>
+      </div>
+      <div id="narSlot"></div>
+      <div id="sa">
+        <div class="wrap">
+          <div class="landing" id="landing">
+            <div class="lhero disc" data-nidhi="full"></div>
+            <h2 class="serif" id="lh"></h2>
+            <p class="lp"><span class="en">I read the records EPFO will look at, check the rule in force, and tell you what would get your claim returned. EPFO still decides your claim.</span><span class="hi">EPFO जिन रिकॉर्ड को देखेगा, मैं उन्हें पढ़ती हूँ, लागू नियम जाँचती हूँ, और बताती हूँ कि क्लेम किस वजह से लौट सकता है। फ़ैसला EPFO ही करता है।</span></p>
+            <div id="compHome">
+              <div class="composer" id="composer">
+                <p class="att-h"><span class="en">Shared with consent, read-only</span><span class="hi">सहमति से जुड़े, सिर्फ़ पढ़ने के लिए</span></p>
+                <div class="atts" id="atts"></div>
+                <div class="crow">
+                  <textarea id="ta" rows="2" aria-label="Your request"></textarea>
+                  <button class="send" type="button" id="send" aria-label="Start the check"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+                </div>
+                <div class="hint"><kbd>Enter</kbd><span class="en">starts the check</span><span class="hi">दबाकर जाँच शुरू करें</span></div>
+              </div>
+            </div>
+          </div>
+          <div id="thread" aria-live="polite"></div>
+        </div>
+      </div>
+      <div class="dock" id="dock" hidden></div>
+    </div>
+    <aside class="side" id="side" aria-label="Case summary"></aside>
+  </div>
+</section>
+
+<style>
+.landing{text-align:center;padding:26px 0 10px}
+.lhero{width:148px;height:148px}
+.landing h2{font:400 clamp(26px,3.6vw,38px)/1.1 var(--serif);margin:14px auto 10px;max-width:20ch}
+.lp{color:var(--muted);max-width:52ch;margin:0 auto;font-size:15px}
+.composer{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 14px 40px rgba(20,24,40,.07);padding:16px;margin:24px auto 0;max-width:720px;text-align:left}
+.att-h{font-size:12.5px;color:var(--muted);margin:0 0 10px;text-align:center}
+.atts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:14px}
+.att{display:flex;align-items:center;gap:9px;background:var(--canvas);border-radius:14px;padding:7px 14px 7px 7px;font-size:12.5px;line-height:1.3}
+.att .fi{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;color:#fff;flex:none}
+.att .fi .ic{width:16px;height:16px}
+.att small{display:block;color:var(--muted);font-size:11.5px}
+.crow{display:flex;align-items:flex-end;gap:10px;border-top:1px solid var(--line);padding-top:10px}
+.dock .crow{border:0;padding:0}
+#ta{flex:1;border:0;background:transparent;resize:none;font:15.5px/1.45 var(--sans);color:var(--ink);min-height:48px;outline:none;padding:6px 2px}
+.send{width:46px;height:46px;border-radius:14px;background:var(--ink);color:#fff;border:0;display:grid;place-items:center;flex:none}
+.send:disabled{opacity:.35}
+.hint{font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center;justify-content:center;margin-top:8px}
+kbd{border:1px solid #d5d9e2;border-bottom-width:2px;border-radius:6px;padding:0 6px;font:500 11.5px var(--sans);background:#fff;color:var(--ink)}
+</style>
+
+<style>
+.side{display:flex;flex-direction:column;gap:12px;overflow:auto;padding-bottom:4px}
+.pcard{background:#fff;border-radius:22px;padding:16px 18px}
+.pcard h3{margin:0;font-size:14px;font-weight:500;display:flex;align-items:center;justify-content:space-between}
+.hd{width:10px;height:14px;background:radial-gradient(circle,#b8bdc8 1.3px,transparent 1.6px) 0 0/5px 5px;opacity:.9}
+.ocean{background:linear-gradient(165deg,#6aa8f0 0%,#2f73d6 48%,#1c56b5 100%);color:#fff;position:relative;overflow:hidden}
+.ocean::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(170deg,rgba(255,255,255,.06) 0 2px,transparent 2px 18px);pointer-events:none}
+.ocean .hd{background:radial-gradient(circle,rgba(255,255,255,.7) 1.3px,transparent 1.6px) 0 0/5px 5px}
+.big{font:400 34px/1.1 var(--serif);margin:10px 0 2px}
+.big small{font:400 15px var(--sans);margin-left:4px;opacity:.8}
+.ocean .sm{font-size:12.5px;opacity:.88;display:flex;gap:8px;align-items:center}
+.ocean .pw{background:rgba(255,255,255,.2);border-radius:8px;padding:1px 8px;font-size:11.5px}
+.bars{display:flex;justify-content:space-between;align-items:flex-end;gap:6px;height:128px;margin-top:16px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.bar i{display:block;width:100%;max-width:30px;border-radius:12px;height:30%;background:rgba(255,255,255,.22);transition:height .6s cubic-bezier(.2,.8,.2,1),background .3s}
+.bar span{font-size:10.5px;opacity:.9;white-space:nowrap}
+.bar.run i{height:55%;background:rgba(255,255,255,.55);animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.bar.ok i{height:100%;background:#fff}
+.bar.warn i{height:78%;background:repeating-linear-gradient(135deg,#fff 0 3px,rgba(255,255,255,.35) 3px 7px)}
+.bar.risk i{height:64%;background:repeating-linear-gradient(135deg,#ffb3b5 0 3px,#ff7f86 3px 7px)}
+.dark{background:var(--char);color:#fff}
+.dark .row{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:#c4c7d0;padding-top:8px;border-top:1px solid #34353c;margin-top:10px}
+.dark .row b{color:#fff;font-weight:500}
+.memc{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:center;margin-top:12px}
+.memc .av{width:44px;height:44px;border-radius:13px;font-size:15px}
+.memc b{display:block;font-weight:600}
+.memc span{color:var(--muted);font-size:12.5px}
+.kv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:12.5px;margin-top:12px}
+.kv dt{color:var(--muted)}.kv dd{margin:0;text-align:right}
+.srcl{list-style:none;margin:10px 0 0;padding:0}
+.srcl li{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--line);font-size:12.5px;line-height:1.4}
+.srcl a{text-decoration:none}.srcl a:hover{text-decoration:underline}
+.dotc{width:8px;height:8px;border-radius:50%;flex:none;margin-top:5px}
+.empty{color:var(--muted);font-size:12.5px;margin:8px 0 0}
+.side>*{flex:none}
+.memc .av{color:#fff}
+@media(max-width:1180px){#side{display:none}}
+</style>
+
+<style>
+.msg{display:flex;gap:10px;margin:18px 0;align-items:flex-start}
+.msg .mo{flex:none;width:36px;height:36px;border-radius:12px;background:radial-gradient(circle at 50% 35%,#dcebff,#a9cbf6);overflow:hidden}
+.msg .mo .nidhi{width:124%;height:124%;margin:4% 0 0 -12%}
+.msg.me{justify-content:flex-end}
+.msg.me .b{background:var(--char);color:#fff;border-radius:18px 18px 6px 18px;padding:10px 16px;max-width:78%}
+.msg.ai .b{background:var(--canvas);border-radius:6px 18px 18px 18px;padding:11px 16px;max-width:calc(100% - 46px)}
+.typing{display:inline-flex;gap:4px;padding:5px 0}
+.typing i{width:6px;height:6px;border-radius:50%;background:#a3a9b6;animation:ty 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes ty{40%{transform:translateY(-3px);background:var(--blue)}}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:20px 22px;margin:12px 0 12px 46px;box-shadow:0 8px 28px rgba(20,24,40,.05)}
+.card h3{margin:0;font:400 21px/1.25 var(--serif);max-width:34ch}
+.card h4{margin:18px 0 8px;font-size:13px;color:var(--muted);font-weight:500}
+.card p{margin:8px 0;max-width:68ch}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.ch .hd{margin-left:auto}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px 46px}
+.choice{border:1.5px solid var(--ink);background:#fff;border-radius:14px;padding:10px 16px;font-weight:500;text-align:left;min-height:44px}
+.choice:hover{background:var(--canvas)}
+.choice.picked{background:var(--ink);color:#fff}
+.choice:disabled:not(.picked){opacity:.4}
+@media(max-width:760px){.card,.choices{margin-left:0}.card{padding:18px 16px}}
+</style>
+
+<style>
+.pc .top2{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.pc .tm{font:400 40px/1 var(--serif);font-variant-numeric:tabular-nums}
+.pc .tm small{font:400 15px var(--sans);color:var(--muted);margin-left:4px}
+.ticks{display:flex;gap:3px;height:34px;margin:14px 0 6px}
+.ticks i{flex:1;border-radius:3px;background:#e9ecf2;transition:background .25s}
+.ticks i.on{background:var(--mint)}
+.ticks i.hot{background:var(--blue)}
+.steps{list-style:none;margin:10px 0 0;padding:0}
+.steps li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:2px 10px;align-items:start;padding:9px 0;border-top:1px solid var(--line);opacity:.4;transition:opacity .25s}
+.steps li.go{opacity:1}
+.si{width:24px;height:24px;border-radius:8px;background:#eef0f4;display:grid;place-items:center;color:#fff}
+.si .ic{width:14px;height:14px;stroke-width:2.4}
+li.run .si{background:var(--skyT)}
+li.run .si::after{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--blue);border-right-color:transparent;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+li.ok .si{background:var(--grn)}li.warn .si{background:#d99312}li.risk .si{background:var(--red)}
+.steps .tt{font-weight:500}
+.steps .src{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.dt{grid-column:2/-1;font-size:12.5px;color:var(--muted);line-height:1.45}
+li.risk .dt{color:var(--red)}li.warn .dt{color:var(--amb)}
+.done{margin-top:12px;font-size:13px;color:var(--muted)}
+</style>
+
+<style>
+.vd{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.vd .ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;flex:none}
+.vd .ico .ic{width:18px;height:18px;stroke-width:2.4}
+.v-risk .ico{background:var(--red)}.v-warn .ico{background:#d99312}.v-ok .ico{background:var(--grn)}
+.cmp{width:100%;border-collapse:collapse;margin-top:8px;font-size:13.5px}
+.cmp th{text-align:left;font-size:12px;color:var(--muted);font-weight:500;padding:6px 10px 6px 0;border-bottom:1px solid var(--line)}
+.cmp td{padding:10px 10px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.cmp td:first-child{color:var(--muted);width:32%}
+.cmp .nm{font-weight:600;letter-spacing:.02em}
+.ghost{border:1.5px dashed var(--red);color:var(--red);border-radius:6px;padding:0 6px;margin-left:6px;font-size:12px;font-weight:500;letter-spacing:0}
+.bad{background:var(--redT);color:var(--red);border-radius:5px;padding:1px 5px}
+.good{background:var(--grnT);color:var(--grn);border-radius:5px;padding:1px 5px}
+.note{display:flex;gap:10px;align-items:flex-start;background:var(--grnT);border-radius:14px;padding:12px 14px;margin-top:14px;color:#0d5a3c}
+.note .ic{color:var(--grn);margin-top:2px}
+.srcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.src{display:flex;flex-direction:column;gap:2px;text-decoration:none;background:var(--canvas);border-radius:14px;padding:10px 12px;font-size:12.5px;line-height:1.4}
+.src:hover{background:var(--skyT)}
+.src b{font-weight:500}
+.src .st{color:var(--muted);font-size:12px}
+.src .u{color:var(--blue);overflow-wrap:anywhere;font-size:11.5px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.plan ol{list-style:none;margin:8px 0 0;padding:0;counter-reset:s}
+.plan li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:3px 12px;padding:12px 0;border-top:1px solid var(--line);counter-increment:s}
+.plan li::before{content:counter(s);width:30px;height:30px;border-radius:10px;background:var(--canvas);font:400 15px/30px var(--serif);text-align:center;grid-row:span 2}
+.plan li b{font-weight:500}
+.plan li .d{grid-column:2;color:var(--muted);font-size:13.5px}
+.plan .pill{margin-left:8px;vertical-align:1px}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px;background:var(--canvas);border-radius:16px;padding:14px}
+.fld label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.fld div{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:500}
+.fld.hl div{border-color:var(--blue)}
+.fld small{display:flex;gap:4px;align-items:center;color:var(--grn);font-size:12px;margin-top:5px}
+.fld small .ic{width:14px;height:14px}
+.form .wide{grid-column:1/-1}
+.r3{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.r3 .n{font:400 24px/1 var(--serif);white-space:nowrap}
+.r3 .n small{font:400 13px var(--sans);color:var(--muted);margin-left:4px}
+.r3 b{font-weight:500}
+.r3 small.s{display:block;color:var(--muted);font-size:12.5px}
+.tl{position:relative;margin:18px 6px 10px;height:100px}
+.tl .ln{position:absolute;left:0;right:0;top:45px;height:8px;border-radius:8px;background:repeating-linear-gradient(135deg,#e2e6ee 0 3px,#f3f5f8 3px 7px)}
+.tl .fill{position:absolute;left:0;top:45px;height:8px;border-radius:8px;background:var(--blue)}
+.tl .mk{position:absolute;top:36px;font-size:12px;line-height:1.35;white-space:nowrap}
+.tl .mk.mid .lb{position:absolute;bottom:34px;left:50%;transform:translateX(-50%)}
+.tl .mk i{display:block;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--blue);margin-bottom:6px}
+.tl .mk.end i{border-color:var(--grn);margin-left:auto}
+.tl .mk.mid{transform:translateX(-50%);text-align:center}.tl .mk.mid i{margin:0 auto 6px}
+.tl .mk.end{right:0;text-align:right}
+.tl .mk b{display:block;font-weight:500}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+.opt{background:var(--canvas);border-radius:16px;padding:14px}
+.opt b{display:block;font-weight:500;margin-bottom:4px}
+.opt span{color:var(--muted);font-size:13px}
+.tgl{display:flex;align-items:center;gap:10px;margin-top:14px;background:none;border:0;padding:0;text-align:left;min-height:44px}
+.sw{width:42px;height:24px;border-radius:20px;background:#d5d9e2;position:relative;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.tgl[aria-pressed=true] .sw{background:var(--grn)}.tgl[aria-pressed=true] .sw::after{transform:translateX(18px)}
+@media(max-width:760px){.form,.opts{grid-template-columns:minmax(0,1fr)}.r3{grid-template-columns:minmax(0,1fr)}.tl .mk{font-size:11px}}
+</style>
+
+<style>
+.office{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin-top:8px}
+.map{position:relative;border-radius:18px;overflow:hidden;background:#eef1f6;aspect-ratio:4/3}
+.map svg{width:100%;height:100%;display:block}
+.map .nt{position:absolute;left:10px;bottom:8px;font-size:11px;color:var(--muted);background:rgba(255,255,255,.9);border-radius:6px;padding:1px 6px}
+.route{stroke-dasharray:6 7;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-26}}
+.od h4{margin:0 0 4px;font:500 16px var(--sans);color:var(--ink)}
+.od .ad{color:var(--muted);margin:0 0 8px;font-size:13.5px}
+.od .km{font:400 34px/1.1 var(--serif)}
+.od .km small{font:400 13px var(--sans);color:var(--muted);margin-left:6px}
+.docs{list-style:none;padding:0;margin:6px 0 0}
+.docs button{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:10px 0;min-height:44px}
+.docs .bx{width:22px;height:22px;border-radius:7px;border:2px solid #c6ccd8;flex:none;display:grid;place-items:center;color:#fff}
+.docs .bx .ic{width:13px;height:13px;stroke-width:3;opacity:0}
+.docs button[aria-pressed=true] .bx{background:var(--grn);border-color:var(--grn)}
+.docs button[aria-pressed=true] .bx .ic{opacity:1}
+.docs button[aria-pressed=true] .t{color:var(--muted);text-decoration:line-through}
+.locmsg{font-size:13px;color:var(--muted);margin:6px 0 0;display:flex;align-items:center;gap:8px}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid var(--blue);border-right-color:transparent;animation:spin .7s linear infinite;flex:none}
+.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.sum .col2{border-radius:18px;padding:16px}
+.sum .wo{background:var(--canvas)}
+.sum .wi{background:linear-gradient(165deg,#6aa8f0,#2f73d6 55%,#1c56b5);color:#fff}
+.sum .lbl{font-size:12.5px;opacity:.8}
+.sum .big{margin:6px 0 10px}
+.flow2{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12.5px}
+.flow2 .fg{display:inline-flex;align-items:center;gap:6px}
+.flow2 .fg>span{background:#fff;border-radius:8px;padding:3px 9px;color:var(--ink)}
+.flow2 .fg>span.r{color:var(--red)}
+.wi .flow2 .fg>span{background:rgba(255,255,255,.18);color:#fff}
+.flow2 .ic{width:14px;height:14px;opacity:.6}
+.fine{font-size:12.5px;color:var(--muted);margin-top:12px}
+@media(max-width:760px){.office,.sum{grid-template-columns:minmax(0,1fr)}}
+</style>
+
+<style>
+#rules{position:fixed;top:38px;right:0;bottom:0;width:min(500px,100%);z-index:85;background:var(--canvas);box-shadow:-24px 0 70px rgba(20,24,40,.18);transform:translateX(105%);transition:transform .35s cubic-bezier(.3,.8,.3,1);display:flex;flex-direction:column}
+#rules.open{transform:none}
+.rh{padding:20px 22px 12px;position:relative}
+.rh h2{margin:0;font:400 28px/1.1 var(--serif)}
+.rh p{margin:6px 0 0;color:var(--muted);font-size:13px;max-width:44ch}
+.rb{overflow:auto;padding:6px 16px 30px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.stat{border-radius:18px;padding:12px 14px;background:#fff}
+.stat b{display:block;font:400 22px/1.15 var(--serif);font-variant-numeric:tabular-nums}
+.stat span{font-size:11.5px;color:var(--muted)}
+.stat.dk{background:var(--char);color:#fff}.stat.dk span{color:#c4c7d0}
+.stat.oc{background:linear-gradient(165deg,#6aa8f0,#1c56b5);color:#fff}.stat.oc span{color:#e3edfc}
+.rb h3{font-size:13px;margin:20px 6px 8px;color:var(--muted);font-weight:500}
+.sr{background:#fff;border-radius:16px;padding:12px 14px;margin:8px 0;transition:background .3s}
+.sr.chk{background:var(--skyT)}
+.sr .t{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.sr .t a{font-weight:500;font-size:13.5px;text-decoration:none}
+.sr .t .pill{flex:none}
+.sr .t a:hover{text-decoration:underline}
+.sr .m{display:flex;flex-wrap:wrap;gap:3px 14px;font-size:12px;color:var(--muted);margin-top:6px}
+.sr .m .nx{font-variant-numeric:tabular-nums}
+.feed{list-style:none;padding:0;margin:0;background:#fff;border-radius:16px;padding:4px 14px}
+.feed li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.feed li:first-child{border-top:0}
+.feed time{color:var(--muted);font-size:12px}
+.feed small{display:block;color:var(--muted);font-size:12px}
+.how{background:#fff;border-radius:16px;padding:12px 16px;font-size:13px}
+.how ol{margin:4px 0 0;padding-left:18px}
+.how li{margin:4px 0}
+</style>
+<aside id="rules" aria-label="Rulebook" aria-hidden="true">
+  <div class="rh">
+    <button class="x" type="button" id="rClose" aria-label="Close the rulebook"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <h2>Rulebook, live</h2>
+    <p>Every source Nidhi relies on, when it was last checked, and what changed. One shared cache answers every member, so sources are fetched a few times a day, not once per question.</p>
+  </div>
+  <div class="rb">
+    <div class="stats">
+      <div class="stat oc"><b id="stQ">0</b><span>checks answered today</span></div>
+      <div class="stat dk"><b id="stF">0</b><span>source fetches today</span></div>
+      <div class="stat"><b id="stH">0%</b><span>answered from cache</span></div>
+    </div>
+    <p class="fine" style="margin:8px 6px 0">Counts are simulated for the demo, sized to EPFO's 796 lakh claims in 2024-25, about 2.2 lakh a day.</p>
+    <div class="acts" style="margin:12px 6px 0"><button class="btn pri" type="button" id="chkNow">Check every source now</button></div>
+    <h3>Watched sources</h3>
+    <div id="srList"></div>
+    <h3>Recent changes</h3>
+    <ul class="feed" id="feed"></ul>
+    <h3>How a change reaches members</h3>
+    <div class="how"><ol>
+      <li>Nidhi spots a change on a watched source and opens a review.</li>
+      <li>Answers that depend on that rule show "change pending" at once, with both sources linked.</li>
+      <li>A named EPFO rule owner approves the new rule version against its Gazette notification.</li>
+      <li>Only then do pass and fail results switch. An announcement is never treated as law.</li>
+    </ol></div>
+  </div>
+</aside>
+
+<style>
+#nar{position:fixed;z-index:70;background:#fff;border-radius:18px;box-shadow:0 14px 40px rgba(20,24,40,.14);width:min(340px,calc(100vw - 24px));padding:12px 14px 14px;left:20px;bottom:20px;transition:opacity .25s}
+#nar.dock{position:static;box-shadow:none;width:auto;border-radius:22px;padding:16px 18px}
+#nar.inl{position:static;box-shadow:none;width:auto;border-radius:18px;padding:10px 14px;margin:0 0 10px}
+#nar.botm{left:8px;right:92px;width:auto;bottom:12px}
+#nar.stk{position:sticky;top:0;left:auto;bottom:auto;width:auto;border-radius:0 0 18px 18px;padding:10px 14px;box-shadow:0 8px 24px rgba(20,24,40,.12);z-index:6}
+#nar.stk .now{margin-top:6px;font-size:13px}#nar.stk .mv{margin-top:4px;font-size:12.5px}
+#qlCR{scroll-margin:170px 0 90px}
+#nar .nh{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+#nar .na{width:26px;height:26px;border-radius:9px;background:radial-gradient(circle at 50% 35%,#dcebff,#a9cbf6);overflow:hidden;flex:none}
+#nar .na .nidhi{width:124%;height:124%;margin:4% 0 0 -12%}
+#nar .stp{display:flex;gap:4px;margin-left:auto;align-items:center}
+#nar .stp i{width:16px;height:5px;border-radius:4px;background:#e3e6ed}
+#nar .stp i.on{background:var(--blue)}
+#nar .mn{width:30px;height:30px;border:0;background:var(--canvas);border-radius:9px;display:grid;place-items:center;margin-left:6px}
+#nar .mn .ic{width:15px;height:15px}
+#nar .now{margin:10px 0 0;font-size:13.5px;line-height:1.5}
+#nar .mv{margin:8px 0 0;display:flex;gap:8px;align-items:flex-start;font-size:13px;font-weight:500;color:var(--blue)}
+#nar .mv .ic{width:16px;height:16px;margin-top:2px}
+#nar.min .now,#nar.min .mv{display:none}
+#nar.fade .now,#nar.fade .mv{opacity:.2}
+#nar .now,#nar .mv{transition:opacity .2s}
+.dlg #nar.inm{margin:0 52px 16px 0;background:var(--canvas)}
+#nar.inl .now{margin-top:6px;font-size:13px}#nar.inl .mv{margin-top:4px;font-size:12.5px}
+</style>
+<aside id="nar" aria-live="polite" hidden>
+  <div class="nh"><span class="na" data-nidhi="head"></span><span><span class="en">Guide</span><span class="hi">गाइड</span></span><span class="stp" id="stp"></span><button class="mn" type="button" id="narMin" aria-label="Collapse the guide"><svg class="ic" viewBox="0 0 24 24"><path d="M6 12h12"/></svg></button></div>
+  <p class="now" id="narNow"></p>
+  <p class="mv"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span id="narMv"></span></p>
+</aside>
+
+<style>
+#ga{position:fixed;left:0;top:0;z-index:120;pointer-events:none;display:flex;align-items:center;gap:2px}
+#ga .gl{background:var(--blue);color:#fff;font-size:12.5px;font-weight:500;border-radius:12px;padding:5px 11px;white-space:nowrap;box-shadow:0 6px 16px rgba(31,111,219,.3)}
+#ga svg{width:32px;height:32px;color:var(--blue);flex:none;transform:rotate(var(--r,0deg));animation:nudge 1.1s ease-in-out infinite}
+#ga.t{flex-direction:column}#ga.b{flex-direction:column-reverse;--r:180deg}
+#ga.l{flex-direction:row;--r:-90deg}#ga.r{flex-direction:row-reverse;--r:90deg}
+#ga.tab{flex-direction:column;gap:0}#ga.tab svg{width:22px;height:22px}
+#ga.edge{pointer-events:auto;cursor:pointer;flex-direction:row;gap:8px;background:var(--char);border-radius:14px;padding:4px 6px 4px 12px}
+#ga.edge .gl{background:none;box-shadow:none;padding:0}
+#ga.edge svg{width:22px;height:22px;color:#fff}
+#ga.edge.up{--r:180deg}
+@keyframes nudge{50%{transform:rotate(var(--r,0deg)) translateY(5px)}}
+#gr{position:fixed;z-index:119;pointer-events:none;border:2px solid var(--blue);border-radius:16px;animation:ring 1.6s ease-out infinite}
+@keyframes ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}
+#toast{position:fixed;left:50%;top:52px;transform:translate(-50%,-12px);z-index:130;background:var(--char);color:#fff;border-radius:14px;padding:10px 16px;font-size:13.5px;opacity:0;transition:all .3s;max-width:calc(100% - 24px);pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.story{display:grid;gap:12px}
+.ev{display:grid;grid-template-columns:100px minmax(0,1fr);gap:12px;align-items:start}
+.ev time{font-weight:500;color:var(--muted);font-size:12.5px;padding-top:12px}
+.ev .bx2{border-radius:18px;padding:14px 16px;background:var(--canvas)}
+.ev .bx2.old{background:#fff;border:1.5px dashed #c9cfdb}
+.ev .bx2.bad2{background:var(--redT)}
+.ev .bx2.fix{background:var(--skyT)}
+.lg{font-size:13px;color:var(--muted);line-height:1.7}
+.radio{display:grid;gap:8px;margin:14px 0}
+.radio button{text-align:left;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;background:#fff;min-height:44px}
+.radio button[aria-pressed=true]{border-color:var(--ink);background:var(--canvas)}
+@media(max-width:600px){.ev{grid-template-columns:minmax(0,1fr)}.ev time{padding-top:0}}
+</style>
+<div id="gr" hidden></div>
+<div id="ga" hidden><span class="gl" id="gaL"></span><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4c-3 8 4 14 0 26" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/><path d="M11 23l9 10 9-10" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- basics ---------- */
+const $=s=>document.querySelector(s);
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep=ms=>new Promise(r=>setTimeout(r,RM?Math.min(ms,80):ms));
+let RUN=0;
+const nap=async ms=>{const t=RUN;await sleep(ms);if(t!==RUN)throw 'cancel';};
+const b=(en,hi)=>`<span class="en">${en}</span><span class="hi" lang="hi">${hi}</span>`;
+const T0=Date.now();
+const IC={
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',alert:'<path d="M12 7v6M12 17h.01"/>',arrow:'<path d="M5 12h14M13 6l6 6-6 6"/>',chev:'<path d="M9 6l6 6-6 6"/>',
+ id:'<rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2.2"/><path d="M6 16c.6-1.6 1.8-2.4 3-2.4s2.4.8 3 2.4M14 10h4M14 13h3"/>',
+ user:'<circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7"/>',
+ brief:'<rect x="3" y="7" width="18" height="13" rx="2.5"/><path d="M8 7V5a2 2 0 012-2h4a2 2 0 012 2v2M3 12h18"/>',
+ book:'<path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3z"/><path d="M5 17a3 3 0 013-3h11"/>',
+ bank:'<path d="M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18"/>',
+ file:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+ link:'<path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/>',
+ flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>',srch:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+ ppl:'<circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.6"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M15 14.5c3 0 6 2 6 5"/>',
+ hist:'<path d="M4 12a8 8 0 108-8 8 8 0 00-6.5 3.3"/><path d="M4 4v4h4M12 8v4l3 2"/>',
+ pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+ ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5"/>',
+ copy:'<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>'
+};
+const ic=k=>`<svg class="ic" viewBox="0 0 24 24">${IC[k]}</svg>`;
+let PID=0;
+function nidhi(mode){const i=++PID;const vb=mode==='head'?'44 26 112 116':'0 0 200 220';return `<svg viewBox="${vb}" class="nidhi" aria-hidden="true"><defs><radialGradient id="sk${i}" cx="44%" cy="36%" r="72%"><stop offset="0" stop-color="#e8b087"/><stop offset=".62" stop-color="#c98c60"/><stop offset="1" stop-color="#a66d47"/></radialGradient><linearGradient id="hr${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d2821"/><stop offset="1" stop-color="#1c1311"/></linearGradient><linearGradient id="sa${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a8ff0"/><stop offset=".55" stop-color="#1f66d8"/><stop offset="1" stop-color="#1649a8"/></linearGradient><linearGradient id="bl${i}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b03a52"/><stop offset="1" stop-color="#7a1c33"/></linearGradient><radialGradient id="ir${i}" cx="40%" cy="35%" r="70%"><stop offset="0" stop-color="#7c4c2e"/><stop offset="1" stop-color="#2a1609"/></radialGradient></defs>
+<path d="M56 98Q50 40 100 36Q150 40 144 98Q145 112 140 118Q133 124 126 116L74 116Q67 124 60 118Q55 112 56 98Z" fill="url(#hr${i})"/>
+<circle cx="146" cy="54" r="22" fill="url(#hr${i})"/>
+<g fill="#fff5e6"><circle cx="128" cy="67" r="3.3"/><circle cx="134" cy="73" r="3.3"/><circle cx="142" cy="77" r="3.3"/><circle cx="151" cy="77" r="3.3"/><circle cx="159" cy="72" r="3.3"/><circle cx="164" cy="64" r="3.3"/></g>
+<circle cx="138" cy="38" r="5" fill="#f5a63a"/><circle cx="138" cy="38" r="2" fill="#e07b1d"/>
+<path d="M88 128L88 158Q100 166 112 158L112 128Z" fill="#b57b51"/><path d="M88 134Q100 142 112 134L112 140Q100 148 88 140Z" fill="#9a6440" opacity=".35"/>
+<g transform="translate(0 -10)"><path d="M26 236Q30 176 66 164Q84 158 100 170Q116 158 134 164Q170 176 174 236Z" fill="url(#bl${i})"/>
+<path d="M112 164Q148 156 170 182L176 236L54 236Q90 200 112 164Z" fill="url(#sa${i})"/>
+<path d="M130 172Q146 188 150 212M147 170Q160 186 164 208" stroke="#163f94" stroke-width="2" fill="none" opacity=".55"/>
+<path d="M54 236Q90 200 112 164" fill="none" stroke="#eab94b" stroke-width="7"/>
+<path d="M61 236Q95 202 117 166" fill="none" stroke="#c4902a" stroke-width="1.6"/>
+<path d="M26 236Q28 196 42 186L52 236Z" fill="url(#sa${i})"/>
+<path d="M88 166Q100 179 112 166" fill="none" stroke="#eab94b" stroke-width="2.4"/><circle cx="100" cy="177" r="3.6" fill="#eab94b"/>
+</g><ellipse cx="62" cy="100" rx="7" ry="11" fill="#bb7f54"/><ellipse cx="138" cy="100" rx="7" ry="11" fill="#bb7f54"/>
+<g fill="#eab94b"><circle cx="61" cy="113" r="2.6"/><path d="M55.5 125Q61 113 66.5 125Z"/><circle cx="139" cy="113" r="2.6"/><path d="M133.5 125Q139 113 144.5 125Z"/></g>
+<path d="M64 92Q64 56 100 54Q136 56 136 92Q136 126 100 140Q64 126 64 92Z" fill="url(#sk${i})"/>
+<path d="M58 98Q52 44 100 40Q148 44 142 98Q138 72 124 62Q112 56 100 58Q88 56 76 62Q62 72 58 98Z" fill="url(#hr${i})"/>
+<path d="M100 41Q99 50 100 57" stroke="#b07a52" stroke-width="1.8" fill="none"/>
+<path d="M72 56Q86 46 98 46" stroke="#6b4636" stroke-width="2.2" fill="none" opacity=".6" stroke-linecap="round"/>
+<path d="M77 80Q85 75 93 79M107 79Q115 75 123 80" stroke="#2a1a14" stroke-width="3" stroke-linecap="round" fill="none"/>
+<circle cx="100" cy="80.5" r="2.8" fill="#d3263b"/>
+<g class="eyes"><ellipse cx="86" cy="95" rx="8" ry="9.5" fill="#fff"/><circle cx="86.5" cy="96" r="6.4" fill="url(#ir${i})"/><circle cx="86.5" cy="96" r="3" fill="#120804"/><circle cx="84.2" cy="93.4" r="2" fill="#fff"/><circle cx="88.6" cy="98.4" r="1" fill="#fff"/><ellipse cx="114" cy="95" rx="8" ry="9.5" fill="#fff"/><circle cx="113.5" cy="96" r="6.4" fill="url(#ir${i})"/><circle cx="113.5" cy="96" r="3" fill="#120804"/><circle cx="111.2" cy="93.4" r="2" fill="#fff"/><circle cx="115.6" cy="98.4" r="1" fill="#fff"/></g>
+<path d="M77 92Q86 84 95.5 91M104.5 91Q114 84 123 92" stroke="#1b110d" stroke-width="2.6" fill="none" stroke-linecap="round"/><path d="M77 92L73.5 89.4M123 92L126.5 89.4" stroke="#1b110d" stroke-width="2" stroke-linecap="round"/>
+<path d="M100 100Q97 108 99.5 110.5Q102 111.5 104 109.5" stroke="#9a6440" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="104.7" cy="108.4" r="1.4" fill="#f2c24f"/>
+<ellipse cx="77" cy="110" rx="7.5" ry="4.5" fill="#f07c7c" opacity=".3"/><ellipse cx="123" cy="110" rx="7.5" ry="4.5" fill="#f07c7c" opacity=".3"/>
+<path d="M88 117Q100 131 112 117Q100 121 88 117Z" fill="#7b2232"/><path d="M90.5 118.2Q100 122.4 109.5 118.2L108.6 120.2Q100 123.4 91.4 120.2Z" fill="#fff"/><path d="M94.5 124.6Q100 127.8 105.5 124.6Q100 126 94.5 124.6Z" fill="#e16a7a"/>
+</svg>`;}
+const paintNidhi=root=>(root||document).querySelectorAll('[data-nidhi]').forEach(e=>{if(!e.dataset.done){e.innerHTML=nidhi(e.dataset.nidhi);e.dataset.done=1;}});
+paintNidhi();
+const toast=t=>{const e=$('#toast');e.innerHTML=t;e.classList.add('on');clearTimeout(toast.k);toast.k=setTimeout(()=>e.classList.remove('on'),3000);};
+const fmt=min=>{const m=Math.max(0,Math.round(min));if(m<1)return['just now','अभी'];if(m<60)return[`${m} min ago`,`${m} मिनट पहले`];const h=Math.floor(m/60);if(h<48)return[`${h} h ${m%60} min ago`,`${h} घंटे ${m%60} मिनट पहले`];const d=Math.floor(h/24);return[`${d} days ago`,`${d} दिन पहले`];};
+const sinceLoad=()=>(Date.now()-T0)/60000;
+const isHi=()=>document.documentElement.dataset.lang==='hi';
+
+/* ---------- guide: narrator + pointing arrow ---------- */
+const STAGES=['Portal','Member','Check','Verdict','Fix','Done'];
+$('#stp').innerHTML=STAGES.map(()=>'<i></i>').join('');
+let LASTN=null;
+function narr(now,move,stage){
+ LASTN=[now,move,stage];const n=NAR;n.hidden=false;n.classList.add('fade');
+ setTimeout(()=>{$('#narNow').innerHTML=b(now[0],now[1]);$('#narMv').innerHTML=move?b(move[0],move[1]):b('Nothing to do, just watch.','कुछ नहीं करना, बस देखें।');
+  [...$('#stp').children].forEach((x,i)=>x.classList.toggle('on',i<=(stage??0)));n.classList.remove('fade');},RM?0:180);
+}
+const NAR=$('#nar');
+function placeNarr(){
+ const n=NAR,ag=!$('#agent').hidden,w=innerWidth;n.classList.remove('dock','inl','botm','inm','stk');
+ if(!$('#mdl').hidden){const d=$('#mdlIn');d.insertBefore(n,d.children[1]||null);n.classList.add('inl','inm');return;}
+ if(ag&&w>1180){$('#side').prepend(n);n.classList.add('dock');}
+ else if(ag){$('#narSlot').appendChild(n);n.classList.add('inl');}
+ else if(w<=760&&!$('#portal').hidden){$('#portal').prepend(n);n.classList.add('stk');}
+ else{document.body.appendChild(n);if(w<=760)n.classList.add('botm');}
+}
+const snap=()=>({n:LASTN,el:G.el,lab:G.lab});
+function restore(sn){if(!sn)return;if(sn.n)narr(...sn.n);if(sn.el&&sn.el.isConnected&&!sn.el.disabled)point(sn.el,...sn.lab);else unpoint();}
+$('#narMin').onclick=()=>NAR.classList.toggle('min');
+addEventListener('resize',placeNarr);
+const G={el:null,lab:null,raf:0,side:null,last:0};
+function point(el,en,hi){
+ if(!el)return;G.el=el;G.lab=[en,hi];G.side=null;G.last=0;$('#ga').hidden=false;
+ el.addEventListener('click',()=>{if(G.el===el)unpoint();},{once:true});
+ cancelAnimationFrame(G.raf);const loop=t=>{posGA(t||0);G.raf=requestAnimationFrame(loop);};loop();
+}
+function unpoint(){G.el=null;cancelAnimationFrame(G.raf);$('#ga').hidden=true;$('#gr').hidden=true;}
+function scrollParent(el){let p=el.parentElement;while(p&&p!==document.body){const s=getComputedStyle(p).overflowY;if((s==='auto'||s==='scroll')&&p.scrollHeight>p.clientHeight)return p;p=p.parentElement;}return null;}
+const CT=/^(P|H1|H2|H3|H4|BUTTON|A|LI|LABEL|TEXTAREA|INPUT|TD|TH|DT|DD|SMALL|B|KBD|IMG|TIME|svg)$/;
+function isContent(e){for(let k=0;k<3&&e&&e!==document.body;k++,e=e.parentElement){if(CT.test(e.tagName))return true;for(const c of e.childNodes)if(c.nodeType===3&&c.textContent.trim())return true;}return false;}
+function cost(x,y,w,h){if(x<4||y<42||x+w>innerWidth-4||y+h>innerHeight-4)return 99;let n=0;for(const[fx,fy]of[[.1,.5],[.5,.5],[.9,.5],[.3,.15],[.7,.85],[.5,.1],[.5,.9]]){const e=document.elementFromPoint(x+w*fx,y+h*fy);if(e&&isContent(e))n++;}return n;}
+function rectFor(side,r,w,h){const cx=r.left+r.width/2-w/2,cy=r.top+r.height/2-h/2;return side==='t'?[cx,r.top-h-2]:side==='b'?[cx,r.bottom+2]:side==='l'?[r.left-w-4,cy]:side==='r'?[r.right+4,cy]:[cx,r.top-h+12];}
+function posGA(t){
+ const el=G.el,ga=$('#ga'),gr=$('#gr');if(!el||!el.isConnected){unpoint();return;}
+ const r=el.getBoundingClientRect();if(!r.width&&!r.height){ga.style.visibility=gr.style.visibility='hidden';return;}ga.style.visibility=gr.style.visibility='';
+ const sp=scrollParent(el),box=sp?sp.getBoundingClientRect():{top:38,bottom:innerHeight,left:0,right:innerWidth},L=$('#gaL');
+ if(r.top>box.bottom-30||r.bottom<box.top+10){const down=r.top>box.bottom-30;
+  if(G.side!=='edge'+down){ga.className='edge'+(down?'':' up');L.innerHTML=down?b('Scroll down to continue','आगे के लिए नीचे स्क्रॉल करें'):b('Scroll up to continue','आगे के लिए ऊपर स्क्रॉल करें');G.side='edge'+down;}
+  ga.onclick=()=>el.scrollIntoView({block:'center',behavior:RM?'auto':'smooth'});gr.hidden=true;
+  const w=ga.offsetWidth,h=ga.offsetHeight;ga.style.left=Math.max(8,(box.left+box.right)/2-w/2)+'px';ga.style.top=(down?box.bottom-h-12:box.top+12)+'px';return;}
+ ga.onclick=null;
+ if(!G.side||G.side.startsWith('edge')||t-G.last>700){G.last=t;L.innerHTML=b(G.lab[0],G.lab[1]);
+  let best=null,bc=1e9;const prev=G.side;
+  for(const sd of['t','l','r','b']){ga.className=sd;const w=ga.offsetWidth,h=ga.offsetHeight,[x,y]=rectFor(sd,r,w,h);ga.style.left='-999px';let c=cost(x,y,w,h);if(sd===prev)c-=.5;if(c<bc){bc=c;best=sd;}}
+  if(bc>0.5)best='tab';G.side=best;ga.className=best;}
+ const w=ga.offsetWidth,h=ga.offsetHeight;let[x,y]=rectFor(G.side,r,w,h);
+ x=Math.min(Math.max(6,x),innerWidth-w-6);y=Math.max(42,y);ga.style.left=x+'px';ga.style.top=y+'px';
+ const rad=parseFloat(getComputedStyle(el).borderTopLeftRadius)||10;gr.hidden=false;
+ Object.assign(gr.style,{left:r.left-4+'px',top:r.top-4+'px',width:r.width+8+'px',height:r.height+8+'px',borderRadius:rad+4+'px'});
+}
+
+/* ---------- sources (links real; check times simulated) ---------- */
+const SRC={
+ gaz:{t:'EPF Scheme, 2026 (Gazette, G.S.R. 525(E), 29 Jun 2026)',s:'EPF Scheme, 2026',u:'https://egazette.gov.in/WriteReadData/2026/273957.pdf',k:['Binding rule','बाध्यकारी नियम'],c:'#1f6fdb',every:1440,off:192,st:['No change','कोई बदलाव नहीं']},
+ pib240:{t:'PIB: EPFO board, 240th meeting, 19 Nov 2026',s:'PIB, 19 Nov 2026',u:'https://pib.gov.in/PressReleasePage.aspx?PRID=2338667',k:['Early warning','पूर्व-सूचना'],c:'#d99312',every:240,off:74,st:['Change announced, not in force','बदलाव घोषित, अभी लागू नहीं']},
+ circ:{t:'EPFO circulars index',s:'EPFO circulars',u:'https://www.epfindia.gov.in/site_en/circulars.php',k:['Early warning','पूर्व-सूचना'],c:'#d99312',every:240,off:47,st:['No change','कोई बदलाव नहीं']},
+ faq:{t:'EPFO FAQ page',s:'EPFO FAQ page',u:'https://www.epfindia.gov.in/site_en/FAQ.php',k:['Explainer only','सिर्फ़ व्याख्या'],c:'#9aa0ab',every:10080,off:2880,st:['Flagged: still says a 2-month wait','फ़्लैग: अब भी 2 महीने लिखता है']},
+ rbi:{t:'RBI: Andhra and Corporation Bank branches become Union Bank branches',s:'RBI, Mar 2020',u:'https://www.rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=49589',k:['Bank reference','बैंक संदर्भ'],c:'#9aa0ab',every:10080,off:1310,st:['No change','कोई बदलाव नहीं']},
+ ubi:{t:'Union Bank: new IFSC codes for e-Andhra and e-Corporation branches',s:'Union Bank IFSC notice',u:'https://www.unionbankofindia.co.in/pdf/ifsc-code-pr.pdf',c:'#9aa0ab'},
+ prof:{t:'EPFO: online profile updation simplified (19 Jan 2025)',s:'EPFO, 19 Jan 2025',u:'https://epfindia.gov.in/site_docs/PDFs/EPFO_PRESS_RELEASES/EPFOSimplifiesOnlineProcessForMemberProfileUpdation_19012025.pdf',c:'#9aa0ab'},
+ chq:{t:'PIB: cheque upload and employer approval for bank seeding removed (Apr 2025)',s:'PIB, Apr 2025',u:'https://labour.gov.in/sites/default/files/pib2118168.pdf',c:'#9aa0ab'},
+ anyro:{t:'PIB: members can approach any EPFO regional office (26 Dec 2025)',s:'PIB, 26 Dec 2025',u:'https://labour.gov.in/sites/default/files/pib2208948.pdf',c:'#9aa0ab'},
+ exit:{t:'EPFO member portal: Manage, then Mark Exit',s:'EPFO member portal',u:'https://unifiedportal-mem.epfindia.gov.in/memberinterface/',c:'#9aa0ab'},
+ ask:{t:'UIDAI: Aadhaar Seva Kendra',s:'UIDAI',u:'https://uidai.gov.in/en/aadhaar-seva-kendra',c:'#9aa0ab'},
+ bs75:{t:'Business Standard: 75% after job loss, the rest after 12 months',s:'Business Standard',u:'https://www.business-standard.com/finance/personal-finance/epfo-pf-withdrawal-rules-clarifies-umemployment-updates-finance-125101600654_1.html',c:'#9aa0ab'},
+ igms:{t:'EPFiGMS grievance portal',s:'EPFiGMS',u:'https://epfigms.gov.in',c:'#9aa0ab'}
+};
+const WATCH=['gaz','pib240','circ','faq','rbi'];
+const chip=k=>{const s=SRC[k];let st=b('Reference','संदर्भ');if(s.every){const f=fmt(s.off+sinceLoad());st=b(`${s.k[0]}, checked ${f[0]}`,`${s.k[1]}, ${f[1]} जाँचा`);}return `<a class="src" href="${s.u}" target="_blank" rel="noopener"><b>${s.t}</b><span class="st">${st}</span><span class="u">${s.u.replace(/^https?:\/\//,'')}</span></a>`;};
+const chips=ks=>{ks.forEach(addSrc);return `<h4>${b('Sources Nidhi used','Nidhi ने ये स्रोत देखे')}</h4><div class="srcs">${ks.map(chip).join('')}</div>`;};
+
+/* ---------- portal ---------- */
+const QL=[
+ {id:'qlCR',cr:1,t:'ClaimReady',s:'Check before you claim. Nidhi finds what would get it rejected.'},
+ {ic:'link',col:'#d0663f',bg:'#fbeee8',t:'Delink Member Id',s:'Remove wrongly linked member id with uan from service history'},
+ {ic:'flag',col:'#e08a12',bg:'#fdf2e1',t:'PMVBRY',s:'Pradhan Mantri Viksit Bharat Rozgar Yojana'},
+ {ic:'book',col:'#0b6f8a',bg:'#e5f2f6',t:'Passbook',s:'View your EPF passbook & balance'},
+ {id:'qlFile',ic:'file',col:'#d0663f',bg:'#fbeee8',t:'File Claim',s:'Form-31, 19 & 10C'},
+ {ic:'srch',col:'#0aa3c0',bg:'#e3f6fa',t:'Track Claim',s:'Check your claim request status'},
+ {ic:'ppl',col:'#178a4e',bg:'#e5f4ec',t:'e-Nomination',s:'File or update your nomination'},
+ {ic:'hist',col:'#56616a',bg:'#eff1f3',t:'Member Service History',s:'View your employment records'}
+];
+$('#ql').innerHTML=QL.map(q=>`<button type="button" ${q.id?`id="${q.id}"`:''} class="${q.cr?'cr':''}" ${q.id?'':'data-inert'}>${q.cr?'<em>New</em><span class="qi" data-nidhi="head"></span>':`<span class="qi" style="background:${q.bg};color:${q.col}">${ic(q.ic)}</span>`}<b>${q.t}</b><small>${q.s}</small></button>`).join('');
+paintNidhi($('#ql'));
+
+/* ---------- scenarios ---------- */
+const NODES={uidai:['Aadhaar','आधार'],prof:['Profile','प्रोफ़ाइल'],svc:['Jobs','नौकरियाँ'],pb:['Passbook','पासबुक'],npci:['Bank','बैंक'],ifsc:['IFSC','IFSC'],rules:['Rules','नियम'],ai:['Names','नाम'],doc:['Letter','लेटर']};
+const SRCN={uidai:'UIDAI e-KYC',prof:'EPFO records',svc:'EPFO records',pb:'EPFO records',npci:'Bank (NPCI)',ifsc:'RBI IFSC list',rules:'Rulebook',ai:'Name matcher',doc:'Document reader'};
+const ATT={
+ aad:{c:'#2b6cb0',i:'id',en:'Aadhaar',hi:'आधार',s:'DigiLocker'},pan:{c:'#6b46c1',i:'id',en:'PAN card',hi:'PAN कार्ड',s:'DigiLocker'},
+ uan:{c:'#0a7f7c',i:'user',en:'EPFO profile',hi:'EPFO प्रोफ़ाइल',s:'Member portal'},svc:{c:'#0a7f7c',i:'brief',en:'Service history',hi:'सेवा इतिहास',s:'Member portal'},
+ pb:{c:'#0a7f7c',i:'book',en:'Passbook',hi:'पासबुक',s:'Member portal'},bank:{c:'#b7791f',i:'bank',en:'Bank KYC',hi:'बैंक KYC',s:'Member portal'},
+ rel:{c:'#c53030',i:'file',en:'Relieving letter',hi:'रिलीविंग लेटर',s:'Uploaded by you'}
+};
+const S={
+ ramesh:{first:'Ramesh',firstH:'रमेश',full:'RAMESH KUMAR',disp:'Ramesh Kumar Yadav',color:'#c2410c',ini:'RY',dob:'12/03/1988',gen:'MALE',uan:'1000 •••• 4821',he:1,emp:'Shakti Security Services',
+  role:['Security guard in Lucknow. His employer closed in March 2026.','लखनऊ में सुरक्षा गार्ड। मार्च 2026 में कंपनी बंद हो गई।'],
+  prob:['Name differs from Aadhaar','नाम आधार से अलग'],pc:'p-red',
+  want:['wants his full PF after his company shut down','कंपनी बंद होने के बाद पूरा PF चाहते हैं'],
+  intent:['My company shut down in March. I want my full PF money.','मेरी कंपनी मार्च में बंद हो गई। मुझे अपना पूरा PF चाहिए।'],
+  att:['aad','pan','uan','svc','bank'],
+  steps:[
+   {n:'uidai',en:'Read Aadhaar from DigiLocker',hi:'DigiLocker से आधार पढ़ा',d:'Name RAMESH KUMAR YADAV, born 12 Mar 1988',st:'ok',t:950},
+   {n:'prof',en:'Read the EPFO profile',hi:'EPFO प्रोफ़ाइल पढ़ी',d:'Name RAMESH KUMAR. UAN created 14 Jul 2016',st:'ok',t:850},
+   {n:'ai',en:'Matched the name across 4 records',hi:'4 रिकॉर्ड में नाम मिलाया',d:'Aadhaar, PAN and bank agree. EPFO is missing "YADAV"',st:'risk',t:1400},
+   {n:'npci',en:'Validated the bank account',hi:'बैंक खाता जाँचा',d:'SBI account ending 6620 is active, holder RAMESH KUMAR YADAV',st:'ok',t:900},
+   {n:'svc',en:'Read the service history',hi:'सेवा इतिहास पढ़ा',d:'Shakti Security Services closed in Mar 2026; exit marked 31 Mar 2026',st:'ok',t:900},
+   {n:'rules',en:'Checked the withdrawal rule',hi:'निकासी का नियम जाँचा',d:'EPF Scheme 2026, para 49(1)(vi): after a closure, 2 months is enough. Rule cached 3 h ago, still current',st:'ok',t:1000}]},
+ priya:{first:'Priya',firstH:'प्रिया',full:'PRIYA SHARMA',disp:'Priya Sharma',color:'#7c3aed',ini:'PS',dob:'05/11/1996',gen:'FEMALE',uan:'1001 •••• 7302',he:0,emp:'Lakshya Retail, now Kaveri Foods',
+  role:['Retail executive. Joined a new company in November 2026.','रिटेल एग्ज़िक्यूटिव। नवंबर 2026 में नई कंपनी जॉइन की।'],
+  prob:['Exit date missing','नौकरी छोड़ने की तारीख दर्ज नहीं'],pc:'p-amb',
+  want:['wants to move her old PF to her new job','पुराना PF नई नौकरी के खाते में ले जाना चाहती हैं'],
+  intent:['I joined a new company. Please move my old PF to my new account.','मैंने नई कंपनी जॉइन की है। मेरा पुराना PF नए खाते में ट्रांसफ़र करना है।'],
+  att:['aad','uan','svc','pb','rel'],
+  steps:[
+   {n:'uidai',en:'Read Aadhaar from DigiLocker',hi:'DigiLocker से आधार पढ़ा',d:'Name PRIYA SHARMA matches the EPFO profile',st:'ok',t:900},
+   {n:'svc',en:'Read the service history',hi:'सेवा इतिहास पढ़ा',d:'Old job at Lakshya Retail has no date of exit. New job at Kaveri Foods since 3 Nov 2026',st:'risk',t:1300},
+   {n:'pb',en:'Read the passbook',hi:'पासबुक पढ़ी',d:'Last contribution from Lakshya Retail was for September 2026',st:'ok',t:900},
+   {n:'doc',en:'Read the relieving letter',hi:'रिलीविंग लेटर पढ़ा',d:'Last working day 28 Sep 2026, issued by Lakshya Retail HR',st:'ok',t:1200},
+   {n:'rules',en:'Checked the Mark Exit rule',hi:'एग्ज़िट दर्ज करने का नियम जाँचा',d:'Allowed 2 months after the last contribution (it has been 2 months 19 days). Date must fall in September 2026',st:'ok',t:1000}]},
+ arjun:{first:'Arjun',firstH:'अर्जुन',full:'ARJUN VERMA',disp:'Arjun Verma',color:'#0f766e',ini:'AV',dob:'22/07/1993',gen:'MALE',uan:'1001 •••• 5519',he:1,emp:'Nexa Tech Solutions (left)',
+  role:['Software tester. Resigned in October 2026, still job hunting.','सॉफ़्टवेयर टेस्टर। अक्टूबर 2026 में इस्तीफ़ा, अभी नौकरी की तलाश।'],
+  prob:['Rule changed, websites have not','नियम बदला, वेबसाइटें नहीं'],pc:'p-blue',
+  want:['wants his full PF two months after resigning','इस्तीफ़े के दो महीने बाद पूरा PF चाहते हैं'],
+  intent:['I resigned in October and I am still looking for a job. I want to withdraw my full PF.','मैंने अक्टूबर में इस्तीफ़ा दिया और अभी नौकरी ढूँढ रहा हूँ। मुझे पूरा PF निकालना है।'],
+  att:['aad','uan','svc','pb','bank'],
+  steps:[
+   {n:'uidai',en:'Read Aadhaar from DigiLocker',hi:'DigiLocker से आधार पढ़ा',d:'Name ARJUN VERMA matches the EPFO profile',st:'ok',t:850},
+   {n:'svc',en:'Read the service history',hi:'सेवा इतिहास पढ़ा',d:'Nexa Tech Solutions, exit 14 Oct 2026, marked by the employer. No new employer',st:'ok',t:900},
+   {n:'pb',en:'Read the passbook',hi:'पासबुक पढ़ी',d:'No contribution since October 2026; balance available',st:'ok',t:850},
+   {n:'npci',en:'Validated the bank account',hi:'बैंक खाता जाँचा',d:'HDFC account ending 4410 is active, holder ARJUN VERMA',st:'ok',t:850},
+   {n:'rules',en:'Rule has a pending change, so the cache was skipped',hi:'नियम में बदलाव लंबित, इसलिए कैश छोड़ा',d:'An announcement on 19 Nov 2026 touches this rule. Every source re-read live',st:'warn',t:1300},
+   {n:'rules',en:'Read the rule in force, live',hi:'लागू नियम लाइव पढ़ा',d:'Gazette para 49(2): full withdrawal needs 12 months without a job; Arjun is at 2. The 2-month rule (PIB, 19 Nov) is approved but not yet notified',st:'risk',t:1500}]},
+ sunita:{first:'Sunita',firstH:'सुनीता',full:'SUNITA DEVI',disp:'Sunita Devi',color:'#be185d',ini:'SD',dob:'09/02/1984',gen:'FEMALE',uan:'1001 •••• 2068',he:0,emp:'Awadh Textiles',
+  role:['Textile mill supervisor with 8 years of service.','टेक्सटाइल मिल सुपरवाइज़र, 8 साल की सेवा।'],
+  prob:['Bank code no longer valid','बैंक कोड अब मान्य नहीं'],pc:'p-red',
+  want:["needs money for her daughter's wedding",'बेटी की शादी के लिए पैसे चाहिए'],
+  intent:["My daughter's wedding is in February. I want to withdraw money from my PF.",'फ़रवरी में मेरी बेटी की शादी है। मुझे PF से पैसे निकालने हैं।'],
+  att:['aad','uan','svc','bank'],
+  steps:[
+   {n:'uidai',en:'Read Aadhaar from DigiLocker',hi:'DigiLocker से आधार पढ़ा',d:'Name SUNITA DEVI matches the EPFO profile',st:'ok',t:850},
+   {n:'svc',en:'Read the service history',hi:'सेवा इतिहास पढ़ा',d:'Awadh Textiles, member since 2018, still employed',st:'ok',t:850},
+   {n:'rules',en:'Checked the marriage withdrawal rule',hi:'शादी के लिए निकासी का नियम जाँचा',d:'Needs 12 months of membership; she has 8 years',st:'ok',t:900},
+   {n:'prof',en:'Read the bank details on her PF account',hi:'PF खाते में बैंक विवरण पढ़ा',d:'Corporation Bank, IFSC CORP0001289, added in 2018',st:'warn',t:900},
+   {n:'ifsc',en:'Checked the IFSC against bank records',hi:'IFSC को बैंक रिकॉर्ड से मिलाया',d:'CORP0001289 is no longer listed. Corporation Bank merged into Union Bank of India on 1 Apr 2020; old codes stopped on 1 Apr 2021',st:'risk',t:1400},
+   {n:'npci',en:'Looked up the same account at Union Bank',hi:'यही खाता यूनियन बैंक में देखा',d:'Account ending 3391 is active at Union Bank of India; the number did not change',st:'ok',t:950}]}
+};
+const nm=s=>isHi()?s.firstH:s.first;
+
+/* ---------- portal flow ---------- */
+let CUR=null;
+function setProfile(s){
+ const set=(id,v)=>{const e=$(id);e.textContent=v;e.parentElement.classList.remove('flash');void e.offsetWidth;e.parentElement.classList.add('flash');};
+ set('#pfUan',s.uan);set('#pfName',s.full);set('#pfDob',s.dob);set('#pfGen',s.gen);$('#uanPill').innerHTML=`UAN: ${s.uan}<br>${s.full}`;
+}
+function fab(on){const f=$('#fab');f.hidden=!on;if(!on)return;const s=CUR&&S[CUR];
+ $('#fabBub').innerHTML=s?b(`${s.first}, let me check your claim before you file it.`,`${s.firstH}, क्लेम भरने से पहले मुझे एक बार जाँच लेने दीजिए।`):b('Hi, I am Nidhi. Want to see how I stop a PF claim being returned?','नमस्ते, मैं Nidhi हूँ। देखेंगे कि मैं PF क्लेम को लौटने से कैसे बचाती हूँ?');
+ const bb=$('#fabBub');bb.style.animation='none';void bb.offsetWidth;bb.style.animation='';}
+function showPortal(){
+ $('#portal').hidden=false;$('#agent').hidden=true;fab(true);placeNarr();
+ const cr=$('#qlCR');cr.classList.add('land');
+ if(CUR){const s=S[CUR];
+  narr([`You are now ${s.disp} (fictional). ${s.he?'He':'She'} ${s.want[0]}. On today's portal ${s.he?'he':'she'} would just press File Claim.`,`अब आप ${s.disp} हैं (काल्पनिक)। ${s.want[1]}। आज के पोर्टल पर वे सीधे File Claim दबाते।`],['Tap ClaimReady, or Nidhi in the corner, to check first.','पहले जाँच के लिए ClaimReady या कोने में Nidhi को दबाएँ।'],1);
+ }else narr(['This is the EPFO member portal as it looks in 2026, recreated. ClaimReady is the only new thing on it.','यह 2026 का EPFO सदस्य पोर्टल है, दोबारा बनाया हुआ। इसमें बस ClaimReady नया है।'],['Tap the new ClaimReady card.','नया ClaimReady कार्ड दबाएँ।'],0);
+ setTimeout(()=>{if(!$('#sheet').hidden||!$('#mdl').hidden||!$('#agent').hidden)return;cr.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});point(cr,'Tap here','यहाँ दबाएँ');},450);
+}
+$('#spStart').onclick=()=>{$('#splash').classList.add('out');setTimeout(()=>$('#splash').hidden=true,500);showPortal();};
+$('#spSkip').onclick=()=>{$('#splash').classList.add('out');setTimeout(()=>$('#splash').hidden=true,500);showPortal();openSheet();};
+$('#rbRestart').onclick=()=>location.reload();
+
+$('#mem').innerHTML=Object.entries(S).map(([k,s])=>`<button class="mm" type="button" data-s="${k}"><span class="av" style="background:${s.color}">${s.ini}</span><span><h3>${s.disp}</h3><p>${s.role[0]}</p><span class="pill ${s.pc}">${s.prob[0]}</span></span><span class="go">${ic('chev')}</span></button>`).join('');
+let SHS=null;
+function openSheet(){SHS=snap();unpoint();$('#sheet').hidden=false;
+ narr(['Four members, each about to file a claim that EPFO would return for a different reason.','चार सदस्य, हर एक का क्लेम अलग वजह से लौटता।'],['Pick any member. Ramesh is a good start.','कोई भी सदस्य चुनें। रमेश से शुरू करना अच्छा है।'],0);
+ setTimeout(()=>point($('#mem .mm'),'Start with Ramesh','रमेश से शुरू करें'),300);}
+function closeSheet(){$('#sheet').hidden=true;unpoint();if(!$('#agent').hidden)restore(SHS);else if(!$('#portal').hidden)showPortal();}
+$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet'||e.target.closest('[data-close]')){closeSheet();return;}const c=e.target.closest('.mm');if(c)pick(c.dataset.s);});
+function pick(k,replay){
+ $('#sheet').hidden=true;unpoint();CUR=k;const s=S[k];
+ if(!$('#agent').hidden){RUN++;$('#agent').hidden=true;}
+ setProfile(s);showPortal();
+ if(replay)setTimeout(()=>openAgent(k,true),700);
+}
+$('#portal').addEventListener('click',e=>{
+ const q=e.target.closest('button');if(!q)return;
+ if(q.id==='qlCR'){CUR?openAgent(CUR):openSheet();}
+ else if(q.id==='qlFile'){unpoint();modal(`<button class="x" type="button" data-close aria-label="Close">${ic('x')}</button><h2>Run a 30-second check before filing?</h2><p class="lead">Most returned claims fail on details that can be checked first: a name that differs from Aadhaar, a missing exit date, a rule that changed, or an old bank code.</p><div class="foot"><button class="btn pri" type="button" id="mGo">Check with ClaimReady</button><button class="btn" type="button" id="mFile">File without checking</button></div>`);
+  narr(['This is the moment ClaimReady is built for: just before a member files.','ClaimReady इसी पल के लिए है: क्लेम भरने से ठीक पहले।'],['Choose "Check with ClaimReady".','"Check with ClaimReady" चुनें।'],1);point($('#mGo'),'Tap here','यहाँ दबाएँ');
+  $('#mGo').onclick=()=>{closeModal();CUR?openAgent(CUR):openSheet();};$('#mFile').onclick=()=>{closeModal();toast('Filing is not part of this prototype. Try the check instead.');showPortal();};}
+ else if(q.id==='logout')toast('This is a prototype, so there is nothing to log out of.');
+ else if(q.dataset.inert!==undefined)toast('Only ClaimReady and File Claim work in this prototype.');
+});
+$('#fabBtn').onclick=()=>{CUR?openAgent(CUR,false,$('#fabBtn')):openSheet();};
+
+/* ---------- modal ---------- */
+let RUNM=0,MS=null;
+function modal(html){MS=snap();$('#mdlIn').innerHTML=html;$('#mdl').hidden=false;placeNarr();}
+function closeModal(){$('#mdl').hidden=true;RUNM++;unpoint();placeNarr();restore(MS);}
+$('#mdl').addEventListener('click',e=>{if(e.target.id==='mdl'||e.target.closest('[data-close]'))closeModal();});
+addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#mdl').hidden)closeModal();else if(!$('#sheet').hidden)closeSheet();else if($('#rules').classList.contains('open'))toggleRules(false);}});
+
+/* ---------- side panel ---------- */
+let USED=new Set();
+function addSrc(k){if(USED.has(k))return;USED.add(k);const l=$('#srcList');if(!l)return;$('#srcEmpty').hidden=true;$('#srcN').textContent=USED.size;
+ const s=SRC[k];l.insertAdjacentHTML('beforeend',`<li><span class="dotc" style="background:${s.c}"></span><a href="${s.u}" target="_blank" rel="noopener">${s.s}</a></li>`);}
+function buildSide(s){
+ document.body.appendChild(NAR);USED=new Set();const ns=[...new Set(s.steps.map(x=>x.n))];
+ $('#side').innerHTML=`<section class="pcard ocean"><h3>${b('Readiness','तैयारी')}<span class="hd"></span></h3><div class="big"><span id="rdN">0</span><small>${b(`of ${ns.length} checks`,`/ ${ns.length} जाँच`)}</small></div><div class="sm"><span class="pw" id="rdS">${b('Waiting','इंतज़ार')}</span><span>${b('Live from EPFO records','EPFO रिकॉर्ड से लाइव')}</span></div><div class="bars">${ns.map(n=>`<div class="bar" data-b="${n}"><i></i><span>${b(NODES[n][0],NODES[n][1])}</span></div>`).join('')}</div></section>
+ <section class="pcard dark"><h3>${b('Time to a verdict','फ़ैसले तक का समय')}<span class="hd"></span></h3><div class="big"><span id="tvN">0.0</span><small>${b('seconds','सेकंड')}</small></div><div class="row"><span>${b('Without ClaimReady','ClaimReady के बिना')}</span><b>${b('found after a rejection','रिजेक्शन के बाद पता')}</b></div></section>
+ <section class="pcard"><h3>${b('Member','सदस्य')}<span class="hd"></span></h3><div class="memc"><span class="av" style="background:${s.color}">${s.ini}</span><span><b>${s.disp}</b><span>UAN ${s.uan}</span></span></div><dl class="kv"><dt>${b('Employer','नियोक्ता')}</dt><dd>${s.emp}</dd><dt>${b('Wants','चाहते हैं')}</dt><dd>${b(s.want[0],s.want[1])}</dd></dl></section>
+ <section class="pcard"><h3><span>${b('Sources used','इस्तेमाल हुए स्रोत')} <span class="pill p-grey" id="srcN">0</span></span><button class="btn" type="button" style="min-height:34px;padding:4px 10px;font-size:12.5px" data-a="rules">${b('Rulebook','नियम-पुस्तिका')}</button></h3><p class="empty" id="srcEmpty">${b('Sources appear here as Nidhi uses them.','Nidhi जो स्रोत इस्तेमाल करेगी, वे यहाँ दिखेंगे।')}</p><ul class="srcl" id="srcList"></ul></section>`;
+}
+function setBar(n,st){const e=document.querySelector(`.bar[data-b="${n}"]`);if(e)e.className='bar '+st;
+ const done=document.querySelectorAll('.bar.ok,.bar.warn,.bar.risk').length;const rn=$('#rdN');if(rn)rn.textContent=done;
+ const risk=document.querySelectorAll('.bar.risk').length;const rs=$('#rdS');if(rs)rs.innerHTML=st==='run'?b('Checking','जाँच जारी'):risk?b(`${risk} would stop the claim`,`${risk} से क्लेम रुकेगा`):b('So far so good','अब तक ठीक');}
+$('#side').addEventListener('click',e=>{if(e.target.closest('[data-a=rules]'))toggleRules(true);});
+
+/* ---------- agent ---------- */
+const thread=()=>$('#thread');
+function reveal(el){const sa=$('#sa');const r=el.getBoundingClientRect(),s=sa.getBoundingClientRect();if(r.top>s.bottom-140||r.top<s.top){sa.scrollTo({top:sa.scrollTop+(r.top-s.top)-18,behavior:RM?'auto':'smooth'});}}
+const add=(html,cls)=>{const d=document.createElement('div');d.className=cls||'';d.innerHTML=html;thread().appendChild(d);paintNidhi(d);return d;};
+async function say(en,hi,wait=700){const m=add(`<div class="mo" data-nidhi="head"></div><div class="b"><span class="typing"><i></i><i></i><i></i></span></div>`,'msg ai');reveal(m);await nap(wait);m.querySelector('.b').innerHTML=b(en,hi);await nap(240);return m;}
+const me=(en,hi)=>{const m=add(`<div class="b">${b(en,hi)}</div>`,'msg me');reveal(m);return m;};
+const card=(html,cls)=>{const c=add(html,'card '+(cls||''));reveal(c);return c;};
+const click=el=>new Promise(r=>el.addEventListener('click',()=>r(),{once:true}));
+function choose(opts,lab){return new Promise(res=>{const d=add(opts.map((o,i)=>`<button class="choice" type="button" data-i="${i}">${b(o.en,o.hi)}</button>`).join(''),'choices');reveal(d);point(d.firstElementChild,lab?lab[0]:'Pick one',lab?lab[1]:'एक चुनें');d.addEventListener('click',e=>{const x=e.target.closest('button');if(!x||d.dataset.done)return;d.dataset.done=1;unpoint();x.classList.add('picked');d.querySelectorAll('button').forEach(c=>c.disabled=true);const o=opts[+x.dataset.i];me(o.en,o.hi);res(o.v);});});}
+const acts=list=>`<div class="acts">${list.join('')}</div>`;
+const A={
+ next:`<button class="btn pri" type="button" data-a="next">${b('What do I do now?','अब मुझे क्या करना है?')}</button>`,
+ wrong:`<button class="btn red" type="button" data-a="wrong">${b('This looks wrong','यह गलत लग रहा है')}</button>`,
+ lang:`<button class="btn" type="button" data-a="lang">${b('हिंदी में पढ़ें','Read in English')}</button>`
+};
+thread().addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;const t=a.dataset.a;if(t==='wrong')wrongModal();if(t==='lang')toggleLang();if(t==='rules')toggleRules(true);if(t==='again')openSheet();if(t==='replay')replay();if(t==='portal')closeAgent();});
+
+function openAgent(k,thenReplay,from){
+ unpoint();const s=S[k];CUR=k;const ag=$('#agent');RUN++;fab(false);
+ thread().innerHTML='';$('#landing').hidden=false;$('#compHome').appendChild($('#composer'));$('#dock').hidden=true;
+ $('#greet').innerHTML=b(`Namaste, ${s.first}`,`नमस्ते, ${s.firstH}`);$('#greetSub').innerHTML=b('Checking your PF claim before you file it','क्लेम भरने से पहले आपके PF की जाँच');
+ $('#lh').innerHTML=b('Let\u2019s get your claim right the first time.','आइए, क्लेम पहली बार में ही सही भरें।');
+ $('#atts').innerHTML=s.att.map(a=>{const x=ATT[a];return `<span class="att"><span class="fi" style="background:${x.c}">${ic(x.i)}</span><span>${b(x.en,x.hi)}<small>${x.s}</small></span></span>`;}).join('');
+ const ta=$('#ta');ta.value='';ta.disabled=false;$('#send').disabled=false;ta.placeholder='';
+ buildSide(s);ag.hidden=false;placeNarr();$('#sa').scrollTop=0;
+ const r=(from||$('#qlCR')).getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2-38;
+ if(!RM&&ag.animate)ag.animate([{clipPath:`circle(0px at ${cx}px ${cy}px)`},{clipPath:`circle(160vmax at ${cx}px ${cy}px)`}],{duration:650,easing:'cubic-bezier(.3,.7,.2,1)'});
+ narr([`Nidhi now holds ${s.first}'s records, shared with consent and read-only. ${s.he?'His':'Her'} request is already typed in.`,`Nidhi के पास अब ${s.firstH} के रिकॉर्ड हैं, सहमति से और सिर्फ़ पढ़ने के लिए। अनुरोध पहले से लिखा है।`],null,2);
+ run(s,thenReplay).catch(()=>{});
+}
+function closeAgent(){RUN++;unpoint();$('#agent').hidden=true;showPortal();}
+$('#rlBack').onclick=closeAgent;$('#rlChat').onclick=()=>$('#sa').scrollTo({top:0,behavior:'smooth'});
+$('#rlScen').onclick=openSheet;$('#rbScen').onclick=openSheet;$('#shRules').onclick=()=>{$('#sheet').hidden=true;toggleRules(true);};
+$('#shReplay').onclick=()=>pick('arjun',true);
+
+async function typeIntent(s){const ta=$('#ta'),txt=s.intent[isHi()?1:0];for(let i=1;i<=txt.length;i++){ta.value=txt.slice(0,i);await nap(13);}}
+function waitSend(){return new Promise(res=>{const ta=$('#ta'),bt=$('#send');const go=()=>{ta.removeEventListener('keydown',kd);bt.removeEventListener('click',go);res();};const kd=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();go();}};ta.addEventListener('keydown',kd);bt.addEventListener('click',go);});}
+
+async function run(s,thenReplay){
+ const tok=RUN;await nap(700);await typeIntent(s);
+ if(thenReplay)await nap(500);
+ else{narr([`Nidhi now holds ${s.first}'s records, shared with consent and read-only. ${s.he?'His':'Her'} request is already typed in.`,`Nidhi के पास अब ${s.firstH} के रिकॉर्ड हैं, सहमति से और सिर्फ़ पढ़ने के लिए। अनुरोध पहले से लिखा है।`],['Press Enter, or tap the arrow, to start the check.','जाँच शुरू करने के लिए Enter या तीर दबाएँ।'],2);point($('#send'),'Start the check','जाँच शुरू करें');$('#ta').focus({preventScroll:true});await waitSend();}
+ if(tok!==RUN)return;unpoint();
+ $('#landing').hidden=true;$('#dock').hidden=false;$('#dock').appendChild($('#composer'));
+ const ta=$('#ta');ta.value='';ta.placeholder=isHi()?'Nidhi जाँच रही है':'Nidhi is checking';ta.disabled=true;$('#send').disabled=true;$('#sa').scrollTop=0;
+ me(s.intent[0],s.intent[1]);
+ await say(`I'll check ${s.steps.length} things across your records and the rulebook. It takes a few seconds.`,`आपके रिकॉर्ड और नियम-पुस्तिका में ${s.steps.length} चीज़ें जाँच रही हूँ। बस कुछ सेकंड।`,600);
+ narr([`Nidhi is reading each record live and checking the rule in force. Today, ${s.first} would learn about a problem only after a rejection.`,`Nidhi हर रिकॉर्ड लाइव पढ़ रही है और लागू नियम जाँच रही है। आज ${s.firstH} को दिक्कत का पता रिजेक्शन के बाद ही चलता।`],null,2);
+ const secs=await processing(s);
+ ta.placeholder=isHi()?'नीचे के बटन से जवाब दें':'Reply with the buttons in the chat';
+ await FLOW[CUR](s,secs,thenReplay);
+ ta.placeholder=isHi()?'आगे कुछ पूछें (डेमो)':'Ask a follow-up (demo)';
+}
+
+/* ---------- processing ---------- */
+async function processing(s){
+ const NT=56;
+ const c=card(`<div class="pc"><div class="ch"><span class="pill p-blue">${b('Live check','लाइव जाँच')}</span><span style="color:var(--muted);font-size:13px">${b(`${s.steps.length} checks, read-only`,`${s.steps.length} जाँच, सिर्फ़ पढ़कर`)}</span><span class="hd"></span></div><div class="top2"><span class="tm"><span data-t>0.0</span><small>${b('seconds','सेकंड')}</small></span></div><div class="ticks">${'<i></i>'.repeat(NT)}</div><ul class="steps">${s.steps.map(x=>`<li><span class="si"></span><span class="tt">${b(x.en,x.hi)}</span><span class="src">${SRCN[x.n]}</span><span class="dt"></span></li>`).join('')}</ul><div class="done"></div></div>`);
+ const t0=performance.now(),tm=c.querySelector('[data-t]'),tv=$('#tvN');const iv=setInterval(()=>{const v=((performance.now()-t0)/1000).toFixed(1);tm.textContent=v;if(tv)tv.textContent=v;},100);
+ const lis=c.querySelectorAll('.steps li'),ticks=c.querySelectorAll('.ticks i');
+ const fill=p=>{const k=Math.round(p*NT);ticks.forEach((t,i)=>{t.className=i<k?(i>=k-4?'hot':'on'):'';});};
+ const ICON={ok:'check',warn:'alert',risk:'x'};
+ try{for(let i=0;i<s.steps.length;i++){
+  const x=s.steps[i],li=lis[i];li.className='go run';setBar(x.n,'run');
+  const t1=performance.now();
+  while(performance.now()-t1<x.t){fill((i+(performance.now()-t1)/x.t)/s.steps.length);await nap(60);}
+  li.className='go '+x.st;li.querySelector('.si').innerHTML=ic(ICON[x.st]);li.querySelector('.dt').textContent=x.d;
+  const prev=document.querySelector(`.bar[data-b="${x.n}"]`);const worse={ok:0,warn:1,risk:2};const cur=prev&&['ok','warn','risk'].find(c2=>prev.classList.contains(c2));setBar(x.n,cur&&worse[cur]>worse[x.st]?cur:x.st);fill((i+1)/s.steps.length);
+ }}finally{clearInterval(iv);}
+ const secs=((performance.now()-t0)/1000).toFixed(1);tm.textContent=secs;if(tv)tv.textContent=secs;
+ const bad=s.steps.filter(x=>x.st==='risk').length,wn=s.steps.filter(x=>x.st==='warn').length;
+ c.querySelector('.done').innerHTML=b(`Done in ${secs} seconds. ${bad?bad+' finding would stop the claim.':''}${wn?' '+wn+' need a closer look.':''}`,`${secs} सेकंड में पूरी। ${bad?bad+' कारण से क्लेम रुकेगा।':''}${wn?' '+wn+' पर ध्यान चाहिए।':''}`);
+ await nap(500);return secs;
+}
+
+/* ---------- shared pieces ---------- */
+const vd=(lvl,en,hi)=>`<div class="vd v-${lvl}"><span class="ico">${ic(lvl==='ok'?'check':lvl==='warn'?'alert':'x')}</span><span class="pill ${lvl==='ok'?'p-grn':lvl==='warn'?'p-amb':'p-red'}">${lvl==='ok'?b('Claim can go through','क्लेम जा सकता है'):lvl==='warn'?b('Needs a closer look','ध्यान चाहिए'):b('Would be returned','क्लेम लौट जाएगा')}</span><span class="hd" style="margin-left:auto"></span></div><h3>${b(en,hi)}</h3>`;
+const flow=a=>a.map((x,i)=>`<span class="fg">${i?ic('chev'):''}<span class="${x[2]||''}">${b(x[0],x[1])}</span></span>`).join('');
+const para=(en,hi)=>`<p>${b(en,hi)}</p>`;
+const plan=(title,items)=>`<div class="plan"><h3>${title}</h3><ol>${items.map(i=>`<li><b>${b(i[0],i[1])}${i[4]?`<span class="pill ${i[4]==='on'?'p-grn':'p-amb'}">${i[4]==='on'?b('Online','ऑनलाइन'):b('Visit','जाना होगा')}</span>`:''}</b><span class="d">${b(i[2],i[3])}</span></li>`).join('')}</ol></div>`;
+function verdictNarr(s){narr(['Red means EPFO would return the claim. Every finding names its source and when it was last checked.','लाल का मतलब है EPFO क्लेम लौटा देगा। हर नतीजे के साथ स्रोत और आख़िरी जाँच का समय है।'],['Read the verdict, then tap "What do I do now?"','नतीजा पढ़ें, फिर "अब मुझे क्या करना है?" दबाएँ।'],3);}
+async function summary(s,secs,trips){
+ await nap(400);
+ const c=card(`<div class="ch">${b(`What ClaimReady changed for ${s.first}`,`ClaimReady से ${s.firstH} के लिए क्या बदला`)}</h3><span class="hd"></span></div>
+ <div class="sum"><div class="col2 wo"><div class="lbl">${b('On today\u2019s portal','आज के पोर्टल पर')}</div><div class="big serif">${b('Found late','देर से पता')}</div><div class="flow2">${flow([['File','भरें'],['Wait','इंतज़ार'],['Returned','लौटा','r'],['Fix','सुधार'],['File again','फिर भरें']])}</div></div>
+ <div class="col2 wi"><div class="lbl">${b('With ClaimReady','ClaimReady के साथ')}</div><div class="big">${secs}<small>${b('seconds','सेकंड')}</small></div><div class="flow2">${flow([['Check','जाँच'],['Fix one thing','एक सुधार'],['File once','एक बार भरें']])}</div></div></div>
+ <p class="fine">${trips} ${b('Nidhi advises; EPFO decides every claim. Nothing in this demo was sent anywhere.','Nidhi सलाह देती है; हर क्लेम पर फ़ैसला EPFO करता है। इस डेमो में कुछ भी कहीं भेजा नहीं गया।')}</p>
+ ${acts([`<button class="btn pri" type="button" data-a="again">${b('Try another member','दूसरा सदस्य चुनें')}</button>`,`<button class="btn" type="button" data-a="rules">${b('See the rulebook','नियम-पुस्तिका देखें')}</button>`,`<button class="btn" type="button" data-a="portal">${b('Back to the portal','पोर्टल पर लौटें')}</button>`])}`);
+ narr(['Side by side: today\u2019s loop of filing, rejection and re-filing, against one check and one claim.','आमने-सामने: आज का भरना, लौटना और फिर भरना, बनाम एक जाँच और एक क्लेम।'],['Try another member, or see where Nidhi\u2019s rules come from.','दूसरा सदस्य आज़माएँ, या देखें कि Nidhi के नियम कहाँ से आते हैं।'],5);
+ point(c.querySelector('[data-a=again]'),'Next member','अगला सदस्य');
+}
+
+/* ---------- office finder (automatic location) ---------- */
+const DEMO={lat:26.8467,lng:80.9462,en:'Hazratganj, Lucknow',hi:'हज़रतगंज, लखनऊ'};
+const OFF={
+ epfo:{n:['EPFO Regional Office, Lucknow','EPFO क्षेत्रीय कार्यालय, लखनऊ'],a:'Bhavishya Nidhi Bhawan, Vibhuti Khand, Gomti Nagar, Lucknow 226010',ph:'PRO desk 0522-2304935. EPFO helpline 14470.',lat:26.8636,lng:81.0006,q:'EPFO Regional Office Bhavishya Nidhi Bhawan Vibhuti Khand Gomti Nagar Lucknow',src:'anyro',
+  docs:[['Joint Declaration form, attested by an authorised person','संयुक्त घोषणा (JD) फ़ॉर्म, अधिकृत व्यक्ति से सत्यापित'],['Aadhaar card, original and a self-attested copy','आधार कार्ड, मूल और स्व-सत्यापित प्रति'],['PAN card, original and a self-attested copy','PAN कार्ड, मूल और स्व-सत्यापित प्रति'],['UAN and old member ID (saved in this plan)','UAN और पुराना मेंबर ID (इस योजना में सेव)']]},
+ ask:{n:['Aadhaar Seva Kendra, Hazratganj','आधार सेवा केंद्र, हज़रतगंज'],a:'Ratan Square Building, Vidhan Sabha Road, near Burlington Chauraha, Hazratganj, Lucknow',ph:'Book a slot on the UIDAI website. UIDAI helpline 1947.',lat:26.8481,lng:80.9414,q:'Aadhaar Seva Kendra Ratan Square Hazratganj Lucknow',src:'ask',
+  docs:[['Aadhaar card','आधार कार्ड'],['Proof of name from UIDAI\u2019s list, such as a PAN card or passport','UIDAI की सूची से नाम का प्रमाण, जैसे PAN कार्ड या पासपोर्ट'],['Appointment slip from the UIDAI website','UIDAI वेबसाइट से अपॉइंटमेंट पर्ची']]},
+ ubi:{n:['Union Bank of India, nearest branches','यूनियन बैंक ऑफ़ इंडिया, नज़दीकी शाखाएँ'],a:'Any branch can re-activate the account and confirm the new IFSC.',ph:'New IFSC by SMS: send "IFSC CORP0001289" to 9223008486.',lat:null,q:'Union Bank of India branch',src:'ubi',
+  docs:[['Aadhaar card','आधार कार्ड'],['PAN card','PAN कार्ड'],['Old Corporation Bank passbook or cheque book','पुरानी कॉर्पोरेशन बैंक पासबुक या चेकबुक']]}
+};
+const km=(a,c)=>{const R=6371,t=x=>x*Math.PI/180,dl=t(c.lat-a.lat),dg=t(c.lng-a.lng);const h=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(c.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(h));};
+let LOC=null;
+function locate(){return LOC||(LOC=new Promise(res=>{if(!navigator.geolocation)return res(null);let done=false;const fin=v=>{if(!done){done=true;res(v);}};setTimeout(()=>fin(null),7000);try{navigator.geolocation.getCurrentPosition(p=>fin({lat:p.coords.latitude,lng:p.coords.longitude}),()=>fin(null),{timeout:6500,maximumAge:600000});}catch(e){fin(null);}}));}
+function mapSvg(o,me2){
+ const W=400,H=300,pts=[me2,o.lat?o:null].filter(Boolean),la=pts.map(p=>p.lat),ln=pts.map(p=>p.lng),pad=.012;
+ const minLa=Math.min(...la)-pad,maxLa=Math.max(...la)+pad,minLn=Math.min(...ln)-pad*1.4,maxLn=Math.max(...ln)+pad*1.4;
+ const X=g=>40+(g-minLn)/(maxLn-minLn||1)*(W-80),Y=a=>H-40-(a-minLa)/(maxLa-minLa||1)*(H-80),mx=X(me2.lng),my=Y(me2.lat);
+ let h=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Schematic map"><rect width="${W}" height="${H}" fill="#eef1f6"/>`;
+ for(let i=0;i<9;i++)h+=`<line x1="${i*50}" y1="0" x2="${i*50-60}" y2="${H}" stroke="#fff" stroke-width="5"/>`;
+ for(let i=0;i<7;i++)h+=`<line x1="0" y1="${i*50}" x2="${W}" y2="${i*50+30}" stroke="#fff" stroke-width="4"/>`;
+ h+=`<path d="M-10 70 C80 40 120 120 200 95 S320 30 410 60" stroke="#c4dcf6" stroke-width="16" fill="none" stroke-linecap="round"/><text x="300" y="36" font-size="11" fill="#6b8db3" font-family="Poppins">Gomti river</text>`;
+ if(o.lat){const ox=X(o.lng),oy=Y(o.lat);h+=`<path class="route" d="M${mx} ${my} Q ${(mx+ox)/2} ${Math.min(my,oy)-60} ${ox} ${oy}" stroke="#1f6fdb" stroke-width="3.5" fill="none" stroke-linecap="round"/><g transform="translate(${ox} ${oy})"><path d="M0 0c-9-11-14-17-14-24a14 14 0 0128 0c0 7-5 13-14 24z" fill="#d63c42"/><circle cy="-24" r="5.5" fill="#fff"/></g>`;}
+ else{[[40,-30],[-70,25],[60,45]].forEach(([dx,dy])=>{h+=`<g transform="translate(${mx+dx} ${my+dy})"><path d="M0 0c-7-9-11-13-11-19a11 11 0 0122 0c0 6-4 10-11 19z" fill="#d63c42" opacity=".85"/><circle cy="-19" r="4" fill="#fff"/></g>`;});h+=`<circle cx="${mx}" cy="${my}" r="90" fill="#1f6fdb" opacity=".07"/>`;}
+ return h+`<circle cx="${mx}" cy="${my}" r="16" fill="#1f6fdb" opacity=".18"/><circle cx="${mx}" cy="${my}" r="7" fill="#1f6fdb" stroke="#fff" stroke-width="3"/><text x="${mx+12}" y="${my+20}" font-size="12" font-weight="600" fill="#15161a" font-family="Poppins">You</text></svg>`;
+}
+async function office(key){
+ const o=OFF[key];
+ const c=card(`<div class="ch"><h3>${b('Where to go, and what to carry','कहाँ जाना है, और क्या ले जाना है')}</h3><span class="hd"></span></div><p class="locmsg"><span class="spin"></span>${b('Finding the office nearest to you','आपके सबसे नज़दीक दफ़्तर ढूँढ रही हूँ')}</p><div data-res></div>`);
+ narr(['Nidhi sends a member to an office only when the fix cannot be done online. Location is picked up automatically.','Nidhi किसी को दफ़्तर तभी भेजती है जब काम ऑनलाइन न हो सके। लोकेशन अपने-आप ली जाती है।'],null,4);
+ const tok=RUN;const pos=await locate();if(tok!==RUN)return;
+ let here=DEMO,msg=b('Your browser did not share a location, so this demo uses Hazratganj, Lucknow.','ब्राउज़र ने लोकेशन नहीं दी, इसलिए यह डेमो हज़रतगंज, लखनऊ मान रहा है।');
+ if(pos&&Math.abs(pos.lat-26.85)<.6&&Math.abs(pos.lng-80.95)<.6){here={lat:pos.lat,lng:pos.lng,en:'your location',hi:'आपकी लोकेशन'};msg=b('Using your location.','आपकी लोकेशन से।');}
+ else if(pos)msg=b('You are outside the Lucknow pilot area, so this demo shows Lucknow.','आप लखनऊ पायलट क्षेत्र से बाहर हैं, इसलिए डेमो लखनऊ दिखा रहा है।');
+ const d=o.lat?km(here,o):null,mq=encodeURIComponent(o.q+(o.lat?'':' near Hazratganj Lucknow'));
+ c.querySelector('.locmsg').innerHTML=msg;
+ c.querySelector('[data-res]').innerHTML=`<div class="office"><div class="map">${mapSvg(o,here)}<span class="nt">${b('Schematic map, not to scale','योजनात्मक नक्शा')}</span></div><div class="od"><h4>${b(o.n[0],o.n[1])}</h4><p class="ad">${o.a}</p>${d?`<div class="km">${d.toFixed(1)}<small>${b('km from '+here.en,here.hi+' से किमी')}</small></div>`:''}<p class="ad">${o.ph}</p><div class="acts" style="margin-top:10px"><a class="btn blue" href="https://www.google.com/maps/search/?api=1&query=${mq}" target="_blank" rel="noopener">${ic('ext')}${b('Open in Maps','मैप में खोलें')}</a><button class="btn" type="button" data-copy>${ic('copy')}${b('Copy checklist','सूची कॉपी करें')}</button></div></div></div><h4>${b('Carry these. Tap to tick them off.','ये साथ रखें। टिक करते जाएँ।')}</h4><ul class="docs">${o.docs.map(x=>`<li><button type="button" aria-pressed="false"><span class="bx">${ic('check')}</span><span class="t">${b(x[0],x[1])}</span></button></li>`).join('')}</ul>${chips([o.src])}`;
+ c.querySelectorAll('.docs button').forEach(x=>x.onclick=()=>x.setAttribute('aria-pressed',x.getAttribute('aria-pressed')==='true'?'false':'true'));
+ c.querySelector('[data-copy]').onclick=async()=>{const txt=`${o.n[0]}\n${o.a}\n${o.ph}\nCarry:\n${o.docs.map(x=>'- '+x[0]).join('\n')}`;try{await navigator.clipboard.writeText(txt);toast('Checklist copied.');}catch(e){toast('Copying is blocked here. Select the list to copy it.');}};
+ await nap(700);
+}
+
+/* ---------- scenario flows ---------- */
+const FLOW={
+ async ramesh(s,secs){
+  await say('Done. One problem would stop the money, and there is good news too.','जाँच पूरी। एक दिक्कत से पैसा रुकेगा, और एक अच्छी खबर भी है।');
+  const c=card(`${vd('risk','EPFO has your name without "Yadav", so the claim would be returned.','EPFO में आपका नाम "यादव" के बिना है, इसलिए क्लेम लौट जाएगा।')}
+  ${para('EPFO matches your name with Aadhaar before it pays. Aadhaar, PAN and your bank all say RAMESH KUMAR YADAV; your EPFO profile says RAMESH KUMAR. A name that differs from Aadhaar is one of the commonest reasons claims come back.','पैसा देने से पहले EPFO आपका नाम आधार से मिलाता है। आधार, PAN और बैंक में RAMESH KUMAR YADAV है; EPFO प्रोफ़ाइल में RAMESH KUMAR। आधार से नाम न मिलना क्लेम लौटने की सबसे आम वजहों में है।')}
+  <table class="cmp"><thead><tr><th>${b('Record','रिकॉर्ड')}</th><th>${b('Name on record','दर्ज नाम')}</th></tr></thead><tbody>
+  <tr><td>Aadhaar</td><td class="nm">RAMESH KUMAR <span class="good">YADAV</span></td></tr><tr><td>PAN</td><td class="nm">RAMESH KUMAR <span class="good">YADAV</span></td></tr>
+  <tr><td>${b('Bank (SBI)','बैंक (SBI)')}</td><td class="nm">RAMESH KUMAR <span class="good">YADAV</span></td></tr><tr><td>${b('EPFO profile','EPFO प्रोफ़ाइल')}</td><td class="nm">RAMESH KUMAR<span class="ghost">${b('YADAV missing','YADAV नहीं है')}</span></td></tr></tbody></table>
+  <div class="note">${ic('check')}<span>${b('<b>You are eligible for your full PF.</b> Your employer closed in March 2026, so two months without a job is enough under para 49(1)(vi). The 12-month wait does not apply to you.','<b>आप पूरा PF निकाल सकते हैं।</b> आपकी कंपनी मार्च 2026 में बंद हुई, इसलिए पैरा 49(1)(vi) के तहत दो महीने काफ़ी हैं। 12 महीने का इंतज़ार आप पर लागू नहीं।')}</span></div>
+  ${chips(['gaz','prof'])}${acts([A.next,A.lang,A.wrong])}`);
+  verdictNarr(s);point(c.querySelector('[data-a=next]'),'Next step','अगला कदम');
+  await click(c.querySelector('[data-a=next]'));me('What do I do now?','अब मुझे क्या करना है?');
+  await say('First, one question. Aadhaar, PAN and your bank say RAMESH KUMAR YADAV. Which name is correct?','पहले एक सवाल। आधार, PAN और बैंक में RAMESH KUMAR YADAV लिखा है। आपका सही नाम कौन-सा है?');
+  narr(['Nidhi asks rather than guesses: if Aadhaar itself were wrong, fixing EPFO to match it would spread the mistake.','Nidhi अंदाज़ा नहीं लगाती, पूछती है: अगर आधार ही गलत हो, तो उसके हिसाब से EPFO बदलने से गलती फैल जाएगी।'],['Answer as Ramesh.','रमेश बनकर जवाब दें।'],4);
+  const v=await choose([{v:'a',en:'RAMESH KUMAR YADAV. Aadhaar is right.',hi:'RAMESH KUMAR YADAV. आधार सही है।'},{v:'b',en:'RAMESH KUMAR. Aadhaar is wrong.',hi:'RAMESH KUMAR. आधार गलत है।'}],['Pick an answer','जवाब चुनें']);
+  if(v==='a'){
+   await say('Then the EPFO record needs fixing. Your UAN was created on 14 Jul 2016, before 1 Oct 2017, so self-correction is not open to you and the employer must certify. Shakti Security has closed, so a paper Joint Declaration goes to the PRO counter of an EPFO office.','तो EPFO रिकॉर्ड ठीक होगा। आपका UAN 14 जुलाई 2016 को बना, यानी 1 अक्टूबर 2017 से पहले, इसलिए खुद सुधार नहीं हो सकता और नियोक्ता का प्रमाणन चाहिए। Shakti Security बंद है, इसलिए संयुक्त घोषणा (JD) कागज़ पर EPFO दफ़्तर के PRO काउंटर पर जाएगी।',900);
+   card(plan(b('Your plan: one visit, then one claim','आपकी योजना: एक बार दफ़्तर, फिर एक क्लेम'),[
+    ['Download the Joint Declaration form','संयुक्त घोषणा (JD) फ़ॉर्म डाउनलोड करें','Annexure I of EPFO\u2019s circular of 16 Jan 2025 on the simplified Joint Declaration process.','EPFO के 16 जनवरी 2025 के सरल JD प्रक्रिया वाले परिपत्र का अनुलग्नक I।'],
+    ['Get it attested','फ़ॉर्म सत्यापित करवाएँ','By an authority EPFO allows for closed establishments; the PRO desk confirms the list.','बंद प्रतिष्ठानों के लिए EPFO द्वारा अनुमत अधिकारी से; सूची PRO डेस्क बताएगा।'],
+    ['Submit it at the nearest EPFO office','नज़दीकी EPFO दफ़्तर में जमा करें','Since December 2025 any EPFO regional office accepts it, not only your employer\u2019s.','दिसंबर 2025 से कोई भी EPFO क्षेत्रीय कार्यालय इसे लेता है, सिर्फ़ नियोक्ता वाला नहीं।','off'],
+    ['File once the name updates','नाम बदलते ही क्लेम भरें','When your profile shows RAMESH KUMAR YADAV, Nidhi checks again and you file the final settlement once.','प्रोफ़ाइल में RAMESH KUMAR YADAV दिखते ही Nidhi फिर जाँचेगी, फिर आप एक बार में क्लेम भरें।','on']])+`<p class="fine">${b('With a UAN created after 1 Oct 2017, this would have been a few minutes online.','अगर UAN 1 अक्टूबर 2017 के बाद बना होता, तो यह ऑनलाइन कुछ मिनट का काम होता।')}</p>`);
+   narr(['Online steps come first. Ramesh needs one visit only because his old UAN and closed employer rule out the online route.','पहले ऑनलाइन कदम। रमेश को एक बार जाना होगा, क्योंकि पुराना UAN और बंद कंपनी ऑनलाइन रास्ता रोकते हैं।'],['Read the plan. The nearest office loads below.','योजना पढ़ें। नज़दीकी दफ़्तर नीचे खुल रहा है।'],4);
+   await nap(1500);await office('epfo');
+  }else{
+   await say('Then fix Aadhaar first. Changing EPFO to match a wrong Aadhaar would spread the mistake to every record that reads Aadhaar.','तो पहले आधार ठीक करवाएँ। गलत आधार के हिसाब से EPFO बदला तो गलती आधार पढ़ने वाले हर रिकॉर्ड में फैल जाएगी।',900);
+   card(plan(b('Your plan: fix the source, then EPFO','आपकी योजना: पहले मूल रिकॉर्ड, फिर EPFO'),[
+    ['Book an Aadhaar Seva Kendra slot','आधार सेवा केंद्र में स्लॉट बुक करें','A name change needs a visit with a proof of name from UIDAI\u2019s list.','नाम बदलने के लिए UIDAI सूची वाले नाम-प्रमाण के साथ जाना होगा।','off'],
+    ['Wait for Aadhaar to update','आधार अपडेट होने दें','The centre gives an update request number that Nidhi can track with you.','केंद्र एक अपडेट अनुरोध संख्या देगा, जिसे Nidhi साथ में ट्रैक कर सकती है।'],
+    ['Come back to ClaimReady','ClaimReady पर लौटें','Nidhi compares all four records again and says whether EPFO still needs a fix.','Nidhi चारों रिकॉर्ड फिर मिलाएगी और बताएगी कि EPFO में सुधार चाहिए या नहीं।','on']]));
+   await nap(1500);await office('ask');
+  }
+  await summary(s,secs,b('One planned trip, with the right papers.','एक बार दफ़्तर, सही कागज़ों के साथ।'));
+ },
+ async priya(s,secs){
+  await say('Done. One thing would block your transfer, and you can fix it yourself today.','जाँच पूरी। एक चीज़ ट्रांसफ़र रोकेगी, और आप उसे आज ही खुद ठीक कर सकती हैं।');
+  const c=card(`${vd('risk','Lakshya Retail never marked your exit, so the transfer would get stuck.','Lakshya Retail ने आपकी नौकरी छोड़ने की तारीख दर्ज नहीं की, इसलिए ट्रांसफ़र अटक जाएगा।')}
+  ${para('EPFO needs a date of exit on the old account before it can move the money. You can mark it yourself, because your last contribution was for September 2026, more than two months ago.','पैसा ले जाने से पहले EPFO को पुराने खाते में नौकरी छोड़ने की तारीख चाहिए। आप खुद दर्ज कर सकती हैं, क्योंकि आख़िरी योगदान सितंबर 2026 का था, दो महीने से ज़्यादा पहले।')}
+  <h4>${b('Nidhi filled it in for you','Nidhi ने यह भर दिया है')}</h4>
+  <div class="form"><div class="fld"><label>${b('Employment','नौकरी')}</label><div>Lakshya Retail Pvt Ltd, ID ending 0418</div></div>
+  <div class="fld hl"><label>${b('Date of exit','नौकरी छोड़ने की तारीख')}</label><div>28/09/2026</div><small>${ic('check')}${b('From your relieving letter, inside September 2026','आपके रिलीविंग लेटर से, सितंबर 2026 के भीतर')}</small></div>
+  <div class="fld wide"><label>${b('Reason','कारण')}</label><div>Cessation (short service)</div></div></div>
+  ${para('The date must fall in the month of your last contribution, and once saved it cannot be edited again online. So Nidhi matched it to your relieving letter instead of guessing.','तारीख आख़िरी योगदान वाले महीने में होनी चाहिए, और सेव होने के बाद ऑनलाइन फिर नहीं बदलती। इसलिए Nidhi ने अंदाज़ा नहीं लगाया, रिलीविंग लेटर से मिलाया।')}
+  ${chips(['exit','circ'])}${acts([`<button class="btn pri" type="button" data-mk>${b('Mark exit with this date (demo)','इस तारीख से एग्ज़िट दर्ज करें (डेमो)')}</button>`,A.lang,A.wrong])}`);
+  narr(['The date is pre-filled from the letter because a wrong exit date cannot be undone online.','तारीख लेटर से भरी गई है, क्योंकि गलत तारीख ऑनलाइन वापस नहीं बदलती।'],['Tap "Mark exit with this date".','"इस तारीख से एग्ज़िट दर्ज करें" दबाएँ।'],3);
+  point(c.querySelector('[data-mk]'),'Mark the exit','एग्ज़िट दर्ज करें');
+  await click(c.querySelector('[data-mk]'));c.querySelector('[data-mk]').disabled=true;toast('Demo: nothing was sent to EPFO.');
+  me('Mark exit with this date.','इस तारीख से एग्ज़िट दर्ज करें।');
+  await say('Saved in the demo. On the real portal this is one OTP on your Aadhaar-linked mobile. Here is the rest.','डेमो में सेव हो गया। असली पोर्टल पर यह आधार से जुड़े मोबाइल पर एक OTP है। आगे का काम यह है।');
+  card(plan(b('Your plan: no office visit needed','आपकी योजना: दफ़्तर जाने की ज़रूरत नहीं'),[
+   ['Confirm the exit date with OTP','OTP से तारीख कन्फ़र्म करें','Manage, then Mark Exit. Date and reason are already filled.','Manage में Mark Exit। तारीख और कारण पहले से भरे हैं।','on'],
+   ['Let the transfer go through','ट्रांसफ़र होने दें','With the exit marked, the old balance can move to your Kaveri Foods account under the same UAN.','एग्ज़िट दर्ज होते ही पुराना बैलेंस उसी UAN पर Kaveri Foods वाले खाते में जा सकता है।','on'],
+   ['Nidhi re-checks before anything is filed','भरने से पहले Nidhi फिर जाँचेगी','If the transfer needs a claim, Nidhi checks it first so it is not returned.','अगर ट्रांसफ़र के लिए क्लेम चाहिए, तो Nidhi पहले जाँचेगी ताकि वह न लौटे।','on']]));
+  narr(['Everything here is online. No trip, no employer chasing.','यहाँ सब ऑनलाइन है। न दफ़्तर, न नियोक्ता के चक्कर।'],null,4);
+  await summary(s,secs,b('No trips; fixed from her phone.','कोई दफ़्तर नहीं; फ़ोन से ही ठीक।'));
+ },
+ async arjun(s,secs,thenReplay){
+  ['gaz','pib240','faq'].forEach(k=>SRC[k].off=-sinceLoad());
+  await say('Before I answer, one question decides which rule applies to you: why did your job end?','जवाब से पहले, एक सवाल तय करेगा कि कौन-सा नियम लागू है: आपकी नौकरी क्यों छूटी?');
+  narr(['The same request falls under different rules depending on why the job ended.','नौकरी क्यों छूटी, इस पर निर्भर करता है कि कौन-सा नियम लागू होगा।'],['Answer as Arjun. "I resigned" shows the rule change.','अर्जुन बनकर जवाब दें। "मैंने इस्तीफ़ा दिया" नियम का बदलाव दिखाता है।'],3);
+  let v=thenReplay?'r':await choose([{v:'r',en:'I resigned',hi:'मैंने इस्तीफ़ा दिया'},{v:'c',en:'The company shut down',hi:'कंपनी बंद हो गई'},{v:'l',en:'I was laid off with retrenchment compensation',hi:'छँटनी हुई और मुआवज़ा मिला'}],['Pick his reason','कारण चुनें']);
+  if(thenReplay)me('I resigned','मैंने इस्तीफ़ा दिया');
+  if(v==='c'){
+   card(`${vd('warn','The rule would allow it, but your records disagree.','नियम अनुमति देता, पर आपके रिकॉर्ड मेल नहीं खाते।')}${para('When an establishment closes, two months without a job is enough (para 49(1)(vi)). But EPFO\u2019s records show Nexa Tech Solutions as active and still paying contributions for other staff. A claim on this basis would need proof, and would come back without it.','प्रतिष्ठान बंद होने पर दो महीने काफ़ी हैं (पैरा 49(1)(vi))। पर EPFO रिकॉर्ड में Nexa Tech Solutions सक्रिय है और बाकी कर्मचारियों का योगदान दे रही है। इस आधार पर क्लेम को सबूत चाहिए, वरना वह लौट आएगा।')}${chips(['gaz'])}`);
+   await say('If it was in fact a resignation, this is what applies.','अगर असल में इस्तीफ़ा था, तो यह लागू होता है।');v='r';
+  }
+  if(v==='l'){
+   card(`${vd('ok','You can claim your full PF now.','आप अभी पूरा PF निकाल सकते हैं।')}${para('Where retrenchment compensation was paid, two months without a job is enough under para 49(1)(vi). Keep the settlement letter that shows the compensation ready; EPFO verifies it.','छँटनी का मुआवज़ा मिला हो तो पैरा 49(1)(vi) के तहत दो महीने काफ़ी हैं। मुआवज़े वाला सेटलमेंट लेटर तैयार रखें; EPFO इसकी जाँच करता है।')}${chips(['gaz'])}`);
+   await summary(s,secs,b('No trips.','कोई दफ़्तर नहीं।'));return;
+  }
+  const c=card(`${vd('risk','A full withdrawal filed today would be rejected under the rule in force.','आज पूरा PF निकालने का क्लेम लागू नियम के तहत रिजेक्ट होगा।')}
+  ${para('Since 29 Jun 2026 the EPF Scheme, 2026 allows a full withdrawal after 12 months without a job. EPFO\u2019s board approved cutting this to two months on 19 Nov 2026, but that is not law until it is notified. Many websites, and EPFO\u2019s own FAQ page, still say two months.','29 जून 2026 से EPF योजना, 2026 नौकरी छूटने के 12 महीने बाद पूरा PF देती है। EPFO बोर्ड ने 19 नवंबर 2026 को इसे दो महीने करने की मंज़ूरी दी, पर अधिसूचना तक यह क़ानून नहीं। कई वेबसाइटें, और EPFO का अपना FAQ पेज भी, अब तक दो महीने लिखते हैं।')}
+  <h4>${b('What each source says, and which one counts','कौन-सा स्रोत क्या कहता है, और कौन-सा मान्य है')}</h4>
+  <div class="r3"><span class="n">12<small>${b('months','महीने')}</small></span><span><b>${b('In force: EPF Scheme, 2026, para 49(2)','लागू: EPF योजना, 2026, पैरा 49(2)')}</b><small class="s">${b('Gazette, 29 Jun 2026. EPFO applies this today.','गज़ट, 29 जून 2026। EPFO आज यही लागू करता है।')}</small></span><span class="pill p-blue">${b('Counts','मान्य')}</span></div>
+  <div class="r3"><span class="n">2<small>${b('months','महीने')}</small></span><span><b>${b('Approved, not yet law: EPFO board, 19 Nov 2026','मंज़ूर, अभी क़ानून नहीं: EPFO बोर्ड, 19 नवंबर 2026')}</b><small class="s">${b('PIB says it will be notified after Ministry approval. No date yet.','PIB के अनुसार मंत्रालय की मंज़ूरी के बाद अधिसूचना आएगी। तारीख तय नहीं।')}</small></span><span class="pill p-amb">${b('Watching','नज़र में')}</span></div>
+  <div class="r3"><span class="n">2<small>${b('months','महीने')}</small></span><span><b>${b('Out of date: EPFO FAQ page','पुराना: EPFO FAQ पेज')}</b><small class="s">${b('Written for the old rule. Never used as a rule.','पुराने नियम के लिए लिखा गया। नियम के रूप में कभी इस्तेमाल नहीं।')}</small></span><span class="pill p-red">${b('Ignored','अनदेखा')}</span></div>
+  <div class="tl" aria-label="Timeline"><div class="ln"></div><div class="fill" style="width:18.1%"></div>
+   <div class="mk" style="left:0"><i></i><b>14 Oct 2026</b>${b('Left the job','नौकरी छोड़ी')}</div>
+   <div class="mk mid" style="left:18.1%"><i></i><span class="lb"><b>${b('Today','आज')}</b>19 Dec 2026</span></div>
+   <div class="mk end"><i></i><b>14 Oct 2027</b>${b('Full PF allowed','पूरा PF संभव')}</div></div>
+  <h4>${b('What you can do now','आप अभी क्या कर सकते हैं')}</h4>
+  <div class="opts"><div class="opt"><b>${b('Take up to 75% now','अभी 75% तक निकालें')}</b><span>${b('A partial withdrawal after job loss is allowed today. EPFO works out the exact amount.','नौकरी छूटने पर आंशिक निकासी आज संभव है। सही राशि EPFO तय करता है।')}</span></div>
+  <div class="opt"><b>${b('Get the rest later','बाकी बाद में')}</b><span>${b('The remaining 25% after 12 months without a job, from 14 Oct 2027 under today\u2019s rule.','बाकी 25% बेरोज़गारी के 12 महीने बाद, आज के नियम से 14 अक्टूबर 2027 से।')}</span></div>
+  <div class="opt"><b>${b('Joining a new job?','नई नौकरी मिले तो?')}</b><span>${b('Transfer instead of withdrawing, so your service stays continuous.','निकालने के बजाय ट्रांसफ़र करें, ताकि सेवा लगातार रहे।')}</span></div></div>
+  <button class="tgl" type="button" aria-pressed="true" data-alert><span class="sw"></span><span>${b('Tell me the day the two-month rule is notified','दो महीने वाला नियम अधिसूचित होते ही मुझे बताएँ')}</span></button>
+  ${chips(['gaz','pib240','faq','bs75'])}${acts([`<button class="btn pri" type="button" data-a="replay">${b('What if Nidhi had got this wrong?','अगर Nidhi गलत होती तो?')}</button>`,`<button class="btn" type="button" data-skip2>${b('Skip to the summary','सारांश पर जाएँ')}</button>`,A.wrong])}`);
+  c.querySelector('[data-alert]').onclick=e=>{const t=e.currentTarget,on=t.getAttribute('aria-pressed')!=='true';t.setAttribute('aria-pressed',on);toast(on?'Rule alert on. Nidhi will tell Arjun when the change is notified.':'Rule alert off.');};
+  narr(['Three sources disagree. Only the Gazette counts; the announcement is watched and the outdated FAQ is ignored.','तीन स्रोत अलग बात कहते हैं। सिर्फ़ गज़ट मान्य है; घोषणा पर नज़र है और पुराना FAQ अनदेखा।'],['Tap "What if Nidhi had got this wrong?" to see the recovery.','सुधार देखने के लिए "अगर Nidhi गलत होती तो?" दबाएँ।'],3);
+  point(c.querySelector('[data-a=replay]'),'See the recovery','सुधार देखें');
+  if(thenReplay){await nap(1200);replay();}
+  else await Promise.race([click(c.querySelector('[data-a=replay]')),click(c.querySelector('[data-skip2]'))]);
+  await nap(300);while(!$('#mdl').hidden)await nap(250);
+  await summary(s,secs,b('No trips, and no rejected claim to undo.','कोई दफ़्तर नहीं, और कोई रिजेक्ट क्लेम नहीं।'));
+ },
+ async sunita(s,secs){
+  await say('Done. The wedding withdrawal is allowed, but the money would bounce. Here is why.','जाँच पूरी। शादी के लिए निकासी की अनुमति है, पर पैसा लौट आएगा। कारण यह है।');
+  const c=card(`${vd('risk','The bank code on your PF account stopped working in April 2021, so the money would bounce.','आपके PF खाते का बैंक कोड (IFSC) अप्रैल 2021 से बंद है, इसलिए पैसा लौट आएगा।')}
+  ${para('Corporation Bank merged into Union Bank of India on 1 Apr 2020. Its old IFSC codes stopped working on 1 Apr 2021, and the new ones start with UBIN09. Your account number did not change, so only the IFSC needs updating.','कॉर्पोरेशन बैंक 1 अप्रैल 2020 को यूनियन बैंक ऑफ़ इंडिया में मिल गया। पुराने IFSC 1 अप्रैल 2021 से बंद हैं; नए UBIN09 से शुरू होते हैं। खाता नंबर नहीं बदला, सिर्फ़ IFSC बदलना है।')}
+  <table class="cmp"><thead><tr><th></th><th>${b('On your PF account','आपके PF खाते में')}</th><th>${b('What it should be','क्या होना चाहिए')}</th></tr></thead><tbody>
+  <tr><td>${b('Bank','बैंक')}</td><td><span class="bad">Corporation Bank</span></td><td><span class="good">Union Bank of India</span></td></tr>
+  <tr><td>IFSC</td><td class="nm"><span class="bad">CORP0001289</span></td><td class="nm"><span class="good">UBIN09•••••</span></td></tr>
+  <tr><td>${b('Account number','खाता नंबर')}</td><td class="nm">••••3391</td><td class="nm">••••3391</td></tr></tbody></table>
+  <div class="note">${ic('check')}<span>${b('<b>The wedding withdrawal itself is fine.</b> You have 8 years of membership; it needs 12 months.','<b>शादी के लिए निकासी की पात्रता ठीक है।</b> आपकी 8 साल की सदस्यता है; ज़रूरत 12 महीने की है।')}</span></div>
+  ${chips(['ubi','rbi','chq'])}${acts([A.next,A.lang,A.wrong])}`);
+  verdictNarr(s);point(c.querySelector('[data-a=next]'),'Next step','अगला कदम');
+  await click(c.querySelector('[data-a=next]'));me('What do I do now?','अब मुझे क्या करना है?');
+  await say('Two small steps from your phone, then file once. Bank details no longer need your employer\u2019s approval.','फ़ोन से दो छोटे कदम, फिर एक बार क्लेम। बैंक विवरण के लिए अब नियोक्ता की मंज़ूरी नहीं चाहिए।');
+  const p=card(plan(b('Your plan: fixed from your phone','आपकी योजना: फ़ोन से ठीक'),[
+   ['Get your new IFSC','नया IFSC पता करें','SMS "IFSC CORP0001289" to 9223008486, Union Bank\u2019s IFSC service, or read it in your new passbook or net banking.','"IFSC CORP0001289" लिखकर 9223008486 पर SMS करें, यूनियन बैंक की IFSC सेवा, या नई पासबुक या नेट बैंकिंग में देखें।','on'],
+   ['Update the bank details on the portal','पोर्टल पर बैंक विवरण बदलें','Manage, then KYC, then Bank. Same account number, new IFSC, Aadhaar OTP. Your bank verifies it; since April 2025 the employer does not have to approve.','Manage में KYC, फिर Bank। वही खाता नंबर, नया IFSC, आधार OTP। बैंक सत्यापित करेगा; अप्रैल 2025 से नियोक्ता की मंज़ूरी ज़रूरी नहीं।','on'],
+   ['File the wedding withdrawal once','शादी की निकासी एक बार में भरें','When the bank shows as verified, Nidhi checks again and you file.','बैंक सत्यापित दिखते ही Nidhi फिर जाँचेगी, फिर आप क्लेम भरें।','on']])+`<p class="fine">${b('A branch visit is needed only if the bank cannot verify the account, for example because it went inactive.','शाखा तभी जाना है जब बैंक खाता सत्यापित न कर पाए, जैसे खाता निष्क्रिय हो गया हो।')}</p>${acts([`<button class="btn" type="button" data-br>${ic('pin')}${b('Show the nearest Union Bank branch','सबसे पास की यूनियन बैंक शाखा दिखाएँ')}</button>`,`<button class="btn" type="button" data-skip>${b('Not needed, finish','ज़रूरत नहीं, पूरा करें')}</button>`])}`);
+  narr(['Everything is online unless the bank cannot verify the account.','जब तक बैंक खाता सत्यापित कर सकता है, सब ऑनलाइन है।'],['See the nearest branch, or finish.','नज़दीकी शाखा देखें, या पूरा करें।'],4);
+  point(p.querySelector('[data-br]'),'Optional','वैकल्पिक');
+  const which=await new Promise(r=>{p.querySelector('[data-br]').onclick=()=>r('b');p.querySelector('[data-skip]').onclick=()=>r('s');});unpoint();
+  p.querySelectorAll('[data-br],[data-skip]').forEach(x=>x.disabled=true);
+  if(which==='b'){me('Show the nearest Union Bank branch','सबसे पास की यूनियन बैंक शाखा दिखाएँ');await office('ubi');}
+  await summary(s,secs,which==='b'?b('One trip, only because the bank asked.','एक बार शाखा, सिर्फ़ बैंक के कहने पर।'):b('No trips; fixed from her phone.','कोई दफ़्तर नहीं; फ़ोन से ही ठीक।'));
+ }
+};
+
+/* ---------- wrong advice + replay ---------- */
+function wrongModal(){
+ modal(`<button class="x" type="button" data-close aria-label="Close">${ic('x')}</button><h2>${b('Tell Nidhi what looks wrong','Nidhi को बताएँ क्या गलत लग रहा है')}</h2><p class="lead">${b('Every answer records the rule version and sources it used, so a person can check it.','हर जवाब के साथ नियम-संस्करण और स्रोत दर्ज रहते हैं, ताकि कोई व्यक्ति जाँच सके।')}</p>
+ <div class="radio" id="wr"><button type="button" aria-pressed="true">${b('The rule seems wrong or out of date','नियम गलत या पुराना लगता है')}</button><button type="button" aria-pressed="false">${b('My details differ from what Nidhi read','मेरे विवरण Nidhi के पढ़े से अलग हैं')}</button><button type="button" aria-pressed="false">${b('Something else','कुछ और')}</button></div>
+ <div class="foot"><button class="btn pri" type="button" id="wrGo">${b('Send for review','समीक्षा के लिए भेजें')}</button></div><div id="wrOut"></div>`);
+ narr(['Any answer can be challenged. Nidhi re-checks live and a named person reviews it.','हर जवाब पर सवाल उठाया जा सकता है। Nidhi लाइव दोबारा जाँचती है और एक नामित व्यक्ति समीक्षा करता है।'],['Pick a reason and send it.','कारण चुनें और भेजें।'],LASTN?LASTN[2]:3);
+ point($('#wrGo'),'Send','भेजें');
+ const wr=$('#wr');wr.onclick=e=>{const x=e.target.closest('button');if(!x)return;wr.querySelectorAll('button').forEach(y=>y.setAttribute('aria-pressed',y===x));};
+ $('#wrGo').onclick=async()=>{const m=RUNM;$('#wrGo').disabled=true;const o=$('#wrOut');o.innerHTML=`<p class="locmsg"><span class="spin"></span>${b('Re-checking the rulebook live','नियम-पुस्तिका लाइव दोबारा जाँच रही हूँ')}</p>`;await sleep(1100);if(m!==RUNM)return;
+  const id='CR-'+(Date.now()%100000).toString().padStart(5,'0');
+  o.innerHTML=`<div class="note" style="background:var(--skyT);color:var(--ink)">${ic('check')}<span>${b(`Re-checked live: the rule used still matches the Gazette version of 29 Jun 2026. Report <b>${id}</b> goes to a named reviewer on EPFO\u2019s ClaimReady rule desk, who can pause this answer for everyone.`,`लाइव दोबारा जाँचा: इस्तेमाल हुआ नियम अब भी 29 जून 2026 के गज़ट संस्करण से मेल खाता है। रिपोर्ट <b>${id}</b> EPFO की ClaimReady नियम डेस्क के नामित समीक्षक को जाती है, जो यह जवाब सबके लिए रोक सकते हैं।`)}</span></div>
+  <p>${b('Want a person now? Call the EPFO helpline on <b>14470</b>, or raise a grievance on EPFiGMS. EPFO, not Nidhi, decides every claim.','अभी किसी व्यक्ति से बात करनी है? EPFO हेल्पलाइन <b>14470</b> पर कॉल करें, या EPFiGMS पर शिकायत दर्ज करें। हर क्लेम पर फ़ैसला EPFO करता है, Nidhi नहीं।')}</p><div class="srcs">${chip('igms')}</div><div class="foot"><button class="btn" type="button" data-close>${b('Close','बंद करें')}</button></div>`;
+  narr(['The report is logged with its ID, and help from a person is one call away.','रिपोर्ट ID के साथ दर्ज हुई, और व्यक्ति से मदद एक कॉल दूर है।'],['Close this to carry on.','आगे बढ़ने के लिए इसे बंद करें।'],LASTN?LASTN[2]:3);point(o.querySelector('[data-close]'),'Close','बंद करें');};
+}
+async function replay(){
+ modal(`<button class="x" type="button" data-close aria-label="Close">${ic('x')}</button><h2>${b('Replay: what if Nidhi had got it wrong?','रीप्ले: अगर Nidhi गलत होती तो?')}</h2><p class="lead">${b('A made-up failure, to show how a member recovers and who fixes it.','एक काल्पनिक गलती, यह दिखाने के लिए कि सदस्य कैसे उबरता है और कौन ठीक करता है।')}</p><div class="story" id="story"></div><div id="stAct" class="foot"></div>`);
+ unpoint();const m=RUNM;
+ narr(['A made-up failure: the rule cache treats an announcement as law, and Arjun is told the wrong thing.','काल्पनिक गलती: कैश घोषणा को क़ानून मान लेता है, और अर्जुन को गलत जानकारी मिलती है।'],null,5);
+ const st=$('#story'),ac=$('#stAct'),ok=()=>m===RUNM;
+ const ev=(t,cls,html)=>{const d=document.createElement('div');d.className='ev';d.innerHTML=`<time>${t}</time><div class="bx2 ${cls}">${html}</div>`;st.appendChild(d);paintNidhi(d);d.scrollIntoView({block:'nearest',behavior:RM?'auto':'smooth'});};
+ await sleep(400);if(!ok())return;
+ ev('20 Nov 2026','old',`<p style="margin:0 0 8px"><b>${b('Suppose the cache had treated the board\u2019s announcement as law.','मान लीजिए कैश ने बोर्ड की घोषणा को क़ानून मान लिया।')}</b></p><div class="msg ai" style="margin:0"><div class="mo" data-nidhi="head"></div><div class="b">${b('Good news: you can withdraw your full PF after two months without a job.','अच्छी खबर: नौकरी छूटने के दो महीने बाद आप पूरा PF निकाल सकते हैं।')}</div></div><p class="lg" style="margin:8px 0 0">${b('Advice CR-2611-0417, rule version R-2026.11.20, announcement wrongly tagged "in force"','सलाह CR-2611-0417, नियम-संस्करण R-2026.11.20, घोषणा गलती से "लागू" टैग')}</p>`);
+ await sleep(1500);if(!ok())return;
+ ev('18 Dec 2026','bad2',`<b>${b('Arjun files on 16 Dec. EPFO returns the claim on 18 Dec.','अर्जुन 16 दिसंबर को क्लेम भरते हैं। EPFO 18 दिसंबर को उसे लौटा देता है।')}</b><p class="lg" style="margin:4px 0 0">${b('Reason: not eligible for final settlement under para 49(2).','कारण: पैरा 49(2) के तहत अंतिम निपटान के पात्र नहीं।')}</p>`);
+ await sleep(1200);if(!ok())return;
+ ac.innerHTML=`<button class="btn red" type="button" id="rpW">${b('Tap as Arjun: "This advice was wrong"','अर्जुन बनकर दबाएँ: "यह सलाह गलत थी"')}</button>`;
+ narr(['Arjun has been hurt by a wrong answer. This is how he gets it fixed.','गलत जवाब से अर्जुन को नुकसान हुआ। अब देखें यह कैसे ठीक होता है।'],['Tap the red button as Arjun.','अर्जुन बनकर लाल बटन दबाएँ।'],5);point($('#rpW'),'Tap as Arjun','अर्जुन बनकर दबाएँ');
+ await new Promise(r=>$('#rpW').onclick=r);if(!ok())return;unpoint();ac.innerHTML='';
+ ev(b('Seconds later','कुछ सेकंड बाद'),'',`<p class="lg" style="margin:0" id="rpLog"></p>`);
+ const lg=$('#rpLog');for(const l of[['Fetched EPF Scheme, 2026 from the Gazette, live','EPF योजना, 2026 गज़ट से लाइव लाई'],['Compared the rule version used (R-2026.11.20) with the one in force (R-2026.06.29)','इस्तेमाल हुए संस्करण (R-2026.11.20) को लागू संस्करण (R-2026.06.29) से मिलाया'],['Cause: a PIB announcement was tagged "in force" without a Gazette link','कारण: PIB घोषणा बिना गज़ट लिंक के "लागू" टैग हुई']]){lg.innerHTML+=b(l[0],l[1])+'<br>';await sleep(800);if(!ok())return;}
+ ev(b('Nidhi\u2019s answer','Nidhi का जवाब'),'fix',`<p style="margin:0 0 6px"><b>${b('I was wrong. I used an announcement as if it were law; the rule in force needs 12 months.','मैं गलत थी। मैंने घोषणा को क़ानून मान लिया; लागू नियम में 12 महीने चाहिए।')}</b></p><div class="plan"><ol>
+  <li><b>${b('Your correct option today','आज आपका सही विकल्प')}</b><span class="d">${b('A partial withdrawal of up to 75% after job loss, ready to file.','नौकरी छूटने पर 75% तक आंशिक निकासी, भरने के लिए तैयार।')}</span></li>
+  <li><b>${b('A grievance, already drafted','शिकायत, पहले से तैयार')}</b><span class="d">${b('For EPFiGMS, quoting advice CR-2611-0417, so the rejection is not held against you.','EPFiGMS के लिए, सलाह CR-2611-0417 के हवाले से, ताकि रिजेक्शन आपके ख़िलाफ़ न गिना जाए।')}</span></li>
+  <li><b>${b('A person reviews your case','एक व्यक्ति आपका मामला देखेगा')}</b><span class="d">${b('EPFO\u2019s ClaimReady rule desk owns every rule version and replies by name.','EPFO की ClaimReady नियम डेस्क हर नियम-संस्करण की ज़िम्मेदार है और नाम से जवाब देती है।')}</span></li>
+  <li><b>${b('Everyone else who got this answer is told','यही जवाब पाने वाले बाकी सबको सूचना')}</b><span class="d">${b('An SMS goes to every member advised under R-2026.11.20 (1,284 in this sample).','R-2026.11.20 के तहत सलाह पाए हर सदस्य को SMS (इस उदाहरण में 1,284)।')}</span></li>
+  <li><b>${b('The gap is closed','कमी दूर की गई')}</b><span class="d">${b('An announcement can no longer be tagged "in force" without a Gazette link and a reviewer\u2019s approval.','अब कोई घोषणा गज़ट लिंक और समीक्षक की मंज़ूरी के बिना "लागू" नहीं मानी जा सकती।')}</span></li></ol></div>`);
+ ac.innerHTML=`<button class="btn pri" type="button" data-close>${b('Close the replay','रीप्ले बंद करें')}</button>`;
+ narr(['Nidhi owns the mistake, gives Arjun the right option, routes him to a person, warns everyone affected and closes the gap.','Nidhi गलती मानती है, अर्जुन को सही विकल्प देती है, व्यक्ति तक पहुँचाती है, सबको सूचना देती है और कमी दूर करती है।'],['Close the replay to finish.','पूरा करने के लिए रीप्ले बंद करें।'],5);
+ point(ac.querySelector('[data-close]'),'Close','बंद करें');
+}
+
+/* ---------- language ---------- */
+function toggleLang(){const h=document.documentElement,hi=h.dataset.lang!=='hi';h.dataset.lang=hi?'hi':'en';h.lang=hi?'hi':'en';$('#langBtn').textContent=hi?'English':'हिंदी';const ta=$('#ta');if(CUR&&!ta.disabled&&ta.value)ta.value=S[CUR].intent[hi?1:0];liveTxt();}
+$('#langBtn').onclick=toggleLang;
+
+/* ---------- rulebook ---------- */
+const FEED=[
+ ['19 Nov 2026','pib240','Board approves two-month final settlement and 10% minimum balance','Announced, not in force; waiting for the Gazette. Affected answers show "change pending".'],
+ ['29 Jun 2026','gaz','EPF Scheme, 2026 replaces the 1952 scheme','In force. Every rule reference moved to the 2026 paragraphs after review.'],
+ ['26 Dec 2025','anyro','Members can approach any EPFO regional office','In force. The office finder now picks the nearest regional office.'],
+ ['3 Apr 2025','chq','Cheque upload and employer approval for bank seeding removed','In force. The cheque-image check was retired from ClaimReady.']
+];
+$('#feed').innerHTML=FEED.map(x=>`<li><time>${x[0]}</time><div><a href="${SRC[x[1]].u}" target="_blank" rel="noopener"><b>${x[2]}</b></a><small>${x[3]}</small></div></li>`).join('');
+let extra=0,rIv=0,prevN=null;
+function renderRules(){
+ $('#srList').innerHTML=WATCH.map(k=>{const s=SRC[k],f=fmt(s.off+sinceLoad()),nx=Math.max(0,s.every-(s.off+sinceLoad()));const hh=Math.floor(nx/60),mm=Math.floor(nx%60),ss=Math.floor((nx*60)%60);
+  return `<div class="sr" data-k="${k}"><div class="t"><a href="${s.u}" target="_blank" rel="noopener">${s.t}</a><span class="pill" style="background:${s.c}1f;color:${s.c==='#9aa0ab'?'#5b616d':s.c}">${s.k[0]}</span></div><div class="m"><span>Checked ${f[0]}</span><span class="nx">Next in ${hh>=24?Math.floor(hh/24)+' d '+(hh%24)+' h':(hh?hh+' h ':'')+String(mm).padStart(2,'0')+' min '+String(ss).padStart(2,'0')+' s'}</span><span>Every ${s.every>=10080?'week':s.every>=1440?'day':s.every/60+' hours'}</span><span>${s.st[0]}</span></div></div>`;}).join('');
+ const now=new Date(),frac=(now.getHours()*60+now.getMinutes()+now.getSeconds()/60)/1440,q=Math.floor(218082*frac)+Math.floor(sinceLoad()*150),f=1+2*(Math.floor(now.getHours()/4)+1)+extra;
+ $('#stQ').textContent=q.toLocaleString('en-IN');$('#stF').textContent=f;$('#stH').textContent=q?(100-f/q*100).toFixed(3)+'%':'-';
+}
+function toggleRules(on){const r=$('#rules');r.classList.toggle('open',on);r.setAttribute('aria-hidden',!on);clearInterval(rIv);
+ if(on){prevN=snap();unpoint();renderRules();rIv=setInterval(renderRules,1000);narr(['The rulebook: every source Nidhi trusts, how often it is checked, and what changed recently.','नियम-पुस्तिका: Nidhi के भरोसेमंद स्रोत, उनकी जाँच कितनी बार होती है, और हाल के बदलाव।'],['Try "Check every source now", then close the panel.','"Check every source now" आज़माएँ, फिर पैनल बंद करें।'],LASTN?LASTN[2]:0);point($('#chkNow'),'Try it','आज़माएँ');}
+ else{unpoint();restore(prevN);}}
+$('#rbRules').onclick=()=>toggleRules(!$('#rules').classList.contains('open'));
+$('#rlRules').onclick=()=>toggleRules(true);$('#livePill').onclick=()=>toggleRules(true);$('#rClose').onclick=()=>toggleRules(false);
+$('#rlWrong').onclick=wrongModal;
+$('#chkNow').onclick=async()=>{const bt=$('#chkNow');bt.disabled=true;clearInterval(rIv);for(const k of WATCH){const row=document.querySelector(`.sr[data-k="${k}"]`);if(row){row.classList.add('chk');row.querySelector('.m').innerHTML='<span class="locmsg" style="margin:0"><span class="spin"></span>Checking now</span>';}await sleep(650);SRC[k].off=-sinceLoad();extra++;}renderRules();rIv=setInterval(renderRules,1000);bt.disabled=false;toast('All watched sources checked. No new changes.');point($('#rClose'),'Close','बंद करें');};
+function liveTxt(){const f=fmt(SRC.circ.off+sinceLoad());$('#liveA').innerHTML=b('Rulebook live','नियम-पुस्तिका लाइव');$('#liveB').innerHTML=b('Checked '+f[0],f[1]+' जाँची');}
+liveTxt();setInterval(liveTxt,30000);
+placeNarr();narr(['A clickable concept of ClaimReady, a check built into the PF member portal. This guide explains every screen as you go.','ClaimReady का क्लिक करने योग्य कॉन्सेप्ट, PF सदस्य पोर्टल के अंदर एक जाँच। यह गाइड हर स्क्रीन समझाता चलेगा।'],['Tap "Start the guided demo".','"Start the guided demo" दबाएँ।'],0);
+point($('#spStart'),'Start here','यहाँ से शुरू करें');
+}
+</script>
+</body>
+</html>
